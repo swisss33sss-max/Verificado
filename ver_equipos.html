@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver Equipos con Imágenes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #000;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,217,255,0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #00d9ff;
+            border: 1px solid #00d9ff;
+        }
+        .btn-outline:hover {
+            background: rgba(0,217,255,0.1);
+        }
+
+        .btn-folder {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: #fff;
+        }
+        .btn-folder:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(108,92,231,0.3);
+        }
+
+        .btn-diag {
+            background: rgba(255,200,0,0.15);
+            color: #ffc800;
+            border: 1px solid rgba(255,200,0,0.3);
+        }
+        .btn-diag:hover {
+            background: rgba(255,200,0,0.25);
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-card .num {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00d9ff;
+        }
+        .stat-card .lbl {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .search-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .search-card label {
+            display: block;
+            color: #aaa;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .search-card input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-card input:focus {
+            border-color: #00d9ff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card-equipo {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card-equipo:hover {
+            transform: translateY(-4px);
+            border-color: #00d9ff;
+            box-shadow: 0 10px 30px rgba(0,217,255,0.15);
+        }
+
+        .card-equipo .img-wrapper {
+            width: 100%;
+            height: 200px;
+            background: rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-equipo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-equipo .img-placeholder {
+            color: #666;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .card-equipo .img-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.6);
+            color: #00ff88;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+
+        .card-equipo .info {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .card-equipo .serie {
+            font-weight: 700;
+            color: #00d9ff;
+            font-size: 1.1rem;
+            word-break: break-all;
+        }
+
+        .card-equipo .nombre {
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 500;
+            word-break: break-all;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-equipo .detalle {
+            font-size: 0.78rem;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-equipo .detalle .icono {
+            color: #00d9ff;
+        }
+
+        .badge-verificado {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(0,255,136,0.15);
+            color: #00ff88;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .detalle-extra {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 6px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state .icono {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-img {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            cursor: zoom-out;
+            padding: 20px;
+        }
+        .modal-img.hidden { display: none; }
+
+        .modal-img img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0,217,255,0.3);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            font-size: 2.5rem;
+            color: #fff;
+            cursor: pointer;
+            z-index: 2001;
+            line-height: 1;
+        }
+
+        .imagen-info {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 80vw;
+            text-align: center;
+        }
+
+        .carpeta-info {
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            color: #a29bfe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .alerta {
+            background: rgba(255,200,0,0.1);
+            border: 1px solid rgba(255,200,0,0.3);
+            color: #ffc800;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .origen {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .columnas-info {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-size: 0.75rem;
+            color: #aaa;
+            display: none;
+        }
+        .columnas-info.visible { display: block; }
+
+        .col-chip {
+            display: inline-block;
+            background: rgba(0,217,255,0.1);
+            color: #00d9ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .grid { grid-template-columns: 1fr; }
+            header { flex-direction: column; align-items: flex-start; gap: 12px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>🖼️ Ver Equipos con Imágenes</h1>
+            <p class="subtitle">Galería de equipamiento del Excel cargado en index.html</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btnSeleccionarImagenes" class="btn btn-folder">📁 Carpeta de imágenes</button>
+            <a href="index.html" class="btn btn-primary">← Volver al menú</a>
+        </div>
+        <input type="file" id="inputImagenes" webkitdirectory directory multiple accept="image/*" style="display:none;">
+    </header>
+
+    <div class="carpeta-info hidden" id="carpetaInfo">
+        <span>📁</span> <span id="carpetaNombre">Carpeta no seleccionada</span>
+        <span id="carpetaContador" style="font-weight:400; opacity:0.8;">(0 imágenes)</span>
+    </div>
+
+    <div class="alerta hidden" id="alerta">
+        <strong id="alertaIcono">⚠️</strong> <span id="alertaTexto"></span>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="num" id="statTotal">0</div>
+            <div class="lbl">Equipos</div>
+        </div>
+        <div class="stat-card">
+            <div class="num" id="statConImagen">0</div>
+            <div class="lbl">Con Imagen</div>
+        </div>
+        <div class="stat-card">
+            <div class="num" id="statVerificados">0</div>
+            <div class="lbl">Verificados</div>
+        </div>
+        <div class="stat-card">
+            <div class="num" id="statSinImagen">0</div>
+            <div class="lbl">Sin Imagen</div>
+        </div>
+    </div>
+
+    <div class="columnas-info" id="columnasInfo">
+        <strong>Estructura del Excel detectada:</strong>
+        <div id="columnasTexto" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="search-card">
+        <label>🔍 Buscar por serie, equipo o ubicación</label>
+        <input type="text" id="buscar" placeholder="Escribir para filtrar...">
+    </div>
+
+    <div id="estado" style="margin-bottom:16px; font-size:0.85rem; color:#888;"></div>
+
+    <div class="grid" id="gridEquipos"></div>
+
+    <div class="empty-state hidden" id="emptyState">
+        <span class="icono">📭</span>
+        <div>No hay equipos cargados</div>
+        <div style="font-size:0.8rem; margin-top:6px; color:#666;">
+            Carga el Excel desde <strong>index.html</strong> o usa el botón 📂 aquí.
+        </div>
+    </div>
+</div>
+
+<!-- Modal imagen grande -->
+<div id="modalImg" class="modal-img hidden">
+    <div class="close-modal" id="cerrarModal">&times;</div>
+    <img id="imgGrande" src="" alt="">
+    <div id="infoGrande" class="imagen-info"></div>
+</div>
+
+<script>
+    // ===== Mapa de imágenes desde carpeta local =====
+    const imagenesMapa = new Map();
+    let carpetaSeleccionada = false;
+
+    function seleccionarCarpetaImagenes() {
+        document.getElementById('inputImagenes').click();
+    }
+
+    document.getElementById('inputImagenes').addEventListener('change', async (e) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        imagenesMapa.clear();
+        let count = 0;
+
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (file.type.startsWith('image/')) {
+                try {
+                    const dataUrl = await fileToDataUrl(file);
+                    imagenesMapa.set(file.name, dataUrl);
+                    const nombreSinExt = file.name.replace(/\.[^/.]+$/, '');
+                    if (!imagenesMapa.has(nombreSinExt)) {
+                        imagenesMapa.set(nombreSinExt, dataUrl);
+                    }
+                    count++;
+                } catch (err) {
+                    console.warn('No se pudo leer:', file.name, err);
+                }
+            }
+        }
+
+        carpetaSeleccionada = true;
+        document.getElementById('carpetaInfo').classList.remove('hidden');
+        document.getElementById('carpetaNombre').textContent = 'Carpeta de imágenes';
+        document.getElementById('carpetaContador').textContent = `(${count} imágenes)`;
+        document.getElementById('estado').textContent = `✅ ${count} imagen(es) indexada(s) desde la carpeta.`;
+
+        if (equipos && equipos.length > 0) {
+            renderizarEquipos(equipos);
+        }
+    });
+
+    function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // ===== IndexedDB (misma DB que app.js) =====
+    const DB_NAME = 'EquiposImageDB';
+    const STORE_IMAGES = 'images';
+    const STORE_EXCEL = 'excelData';
+    let db = null;
+
+    async function abrirDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, 2);
+            req.onerror = () => reject(req.error);
+            req.onsuccess = () => { db = req.result; resolve(db); };
+            req.onupgradeneeded = (e) => {
+                const d = e.target.result;
+                if (!d.objectStoreNames.contains(STORE_IMAGES)) d.createObjectStore(STORE_IMAGES, { keyPath: 'id' });
+                if (!d.objectStoreNames.contains(STORE_EXCEL)) d.createObjectStore(STORE_EXCEL, { keyPath: 'id' });
+            };
+        });
+    }
+
+    function getExcelDesdeIndexedDB() {
+        return new Promise((resolve) => {
+            if (!db) return resolve(null);
+            const tx = db.transaction(STORE_EXCEL, 'readonly');
+            const store = tx.objectStore(STORE_EXCEL);
+            const r = store.get('currentExcel');
+            r.onsuccess = () => resolve(r.result || null);
+            r.onerror = () => resolve(null);
+        });
+    }
+
+    function getImagenDesdeIndexedDB(idImagen) {
+        return new Promise((resolve) => {
+            if (!db) return resolve(null);
+            const tx = db.transaction(STORE_IMAGES, 'readonly');
+            const store = tx.objectStore(STORE_IMAGES);
+            const r = store.get(idImagen);
+            r.onsuccess = () => resolve(r.result?.dataUrl || null);
+            r.onerror = () => resolve(null);
+        });
+    }
+
+    // ===== Leer de localStorage (respaldo de index.html) =====
+    function leerExcelDesdeLocalStorage() {
+        try {
+            const raw = localStorage.getItem('verificado_excel_backup');
+            if (!raw) return null;
+            return JSON.parse(raw);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // ===== ESTRUCTURA FIJA DEL EXCEL =====
+    // Columna A (0): Ubicación Técnica
+    // Columna B (1): Equipo
+    // Columna C (2): Número de Serie
+    // Columna D (3): Modelo
+    // Columna E (4): Verificado
+    // Columna F (5): Imagen 1
+    // Columna G (6): Imagen 2
+    const COL_UBICACION = 0;
+    const COL_EQUIPO = 1;
+    const COL_SERIE = 2;
+    const COL_MODELO = 3;
+    const COL_VERIFICADO = 4;
+    const COL_IMAGEN1 = 5;
+    const COL_IMAGEN2 = 6;
+
+    function normalizar(str) {
+        return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    // Buscar imagen: carpeta local primero, luego IndexedDB
+    async function resolverImagen(ref) {
+        if (!ref) return null;
+        const refStr = String(ref).trim();
+        if (!refStr) return null;
+
+        if (imagenesMapa.has(refStr)) return imagenesMapa.get(refStr);
+        const sinExt = refStr.replace(/\.[^/.]+$/, '');
+        if (sinExt !== refStr && imagenesMapa.has(sinExt)) return imagenesMapa.get(sinExt);
+        for (const ext of ['.jpg', '.jpeg', '.png', '.webp']) {
+            if (imagenesMapa.has(refStr + ext)) return imagenesMapa.get(refStr + ext);
+        }
+
+        try {
+            const desdeDB = await getImagenDesdeIndexedDB(refStr);
+            if (desdeDB) return desdeDB;
+        } catch (e) {
+            // IndexedDB no disponible
+        }
+
+        return null;
+    }
+
+    // ===== Procesar datos de Excel =====
+    function procesarDatosExcel(excelData) {
+        if (!excelData) return null;
+
+        const sheetName = excelData.currentSheetName || excelData.sheetName ||
+            (excelData.sheetNames && excelData.sheetNames[0]) || '';
+        const data = excelData.allSheetsData?.[sheetName] || excelData.data || [];
+        const headers = excelData.allSheetsHeaders?.[sheetName] || excelData.headers || [];
+
+        if (!data || data.length === 0) return null;
+
+        return { data, headers, sheetName, fileName: excelData.fileName || 'Excel' };
+    }
+
+    let equipos = [];
+
+    async function construirEquiposDesdeDatos(datosExcel) {
+        const { data, headers, sheetName, fileName } = datosExcel;
+
+        // Mostrar columnas detectadas
+        const colInfo = document.getElementById('columnasInfo');
+        const colTexto = document.getElementById('columnasTexto');
+        colTexto.textContent = headers.join(' | ');
+        colInfo.classList.add('visible');
+
+        equipos = [];
+
+        for (let i = 0; i < data.length; i++) {
+            const fila = data[i];
+
+            // Leer por índice de columna (estructura fija del Excel)
+            const ubicacion = fila[headers[COL_UBICACION]] || '';
+            const equipo = fila[headers[COL_EQUIPO]] || '';
+            const serie = fila[headers[COL_SERIE]] || '';
+            const modelo = fila[headers[COL_MODELO]] || '';
+            const verificado = fila[headers[COL_VERIFICADO]] || '';
+
+            // Si no hay serie, usar equipo; si no hay equipo, usar "Equipo N"
+            const nombreFinal = equipo || serie || `Equipo ${i + 1}`;
+            const serieFinal = serie || equipo || `Equipo ${i + 1}`;
+
+            // Leer imágenes de columnas F y G
+            let imagenUrl = null;
+            let nombreImagen = '';
+            const refImg1 = fila[headers[COL_IMAGEN1]];
+            const refImg2 = fila[headers[COL_IMAGEN2]];
+
+            if (refImg1) {
+                nombreImagen = refImg1;
+                imagenUrl = await resolverImagen(refImg1);
+            }
+            if (!imagenUrl && refImg2) {
+                nombreImagen = refImg2;
+                imagenUrl = await resolverImagen(refImg2);
+            }
+
+            // Guardar datos extra para mostrar
+            const datosExtra = {};
+            if (modelo && String(modelo).trim() !== '') {
+                datosExtra['Modelo'] = modelo;
+            }
+
+            equipos.push({
+                index: i,
+                serie: serieFinal,
+                nombre: nombreFinal,
+                ubicacion,
+                fecha: '',
+                verificado,
+                imagenUrl,
+                nombreImagen,
+                datosExtra
+            });
+        }
+
+        document.getElementById('estado').textContent =
+            `Hoja: "${sheetName}" • ${equipos.length} equipo(s) • Archivo: ${fileName}`;
+    }
+
+    // ===== Cargar desde IndexedDB o localStorage =====
+    async function cargarDatosGuardados() {
+        // 1. Intentar IndexedDB
+        try {
+            await abrirDB();
+            const excelIDB = await getExcelDesdeIndexedDB();
+            if (excelIDB && excelIDB.data && excelIDB.data.length > 0) {
+                const datos = procesarDatosExcel(excelIDB);
+                if (datos) {
+                    await construirEquiposDesdeDatos(datos);
+                    renderizarEquipos(equipos);
+                    return true;
+                }
+            }
+        } catch (e) {
+            console.warn('IndexedDB no disponible:', e);
+        }
+
+        // 2. Intentar localStorage (respaldo de index.html)
+        const excelLS = leerExcelDesdeLocalStorage();
+        if (excelLS && excelLS.data && excelLS.data.length > 0) {
+            const datos = procesarDatosExcel(excelLS);
+            if (datos) {
+                await construirEquiposDesdeDatos(datos);
+                renderizarEquipos(equipos);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // ===== Cargar Excel desde archivo seleccionado =====
+    function cargarDesdeArchivo(file) {
+        if (!window.XLSX) {
+            alert('SheetJS no está disponible.');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+            try {
+                const data = new Uint8Array(ev.target.result);
+                const wb = XLSX.read(data, { type: 'array', cellDates: true });
+                const sheetName = wb.SheetNames[0];
+                const ws = wb.Sheets[sheetName];
+                const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+                const headers = Object.keys(json[0] || {});
+                const validHeaders = headers.filter(h => !h.startsWith('__EMPTY'));
+                const cleaned = json.filter(row => validHeaders.some(h => row[h] !== '' && row[h] != null));
+
+                if (cleaned.length === 0) {
+                    document.getElementById('alertaTexto').textContent = 'El archivo Excel no contiene datos válidos.';
+                    document.getElementById('alerta').classList.remove('hidden');
+                    return;
+                }
+
+                const datosExcel = {
+                    data: cleaned,
+                    headers: validHeaders,
+                    sheetName: sheetName,
+                    fileName: file.name.replace(/\.[^/.]+$/, '')
+                };
+
+                await construirEquiposDesdeDatos(datosExcel);
+                renderizarEquipos(equipos);
+                document.getElementById('alerta').classList.add('hidden');
+            } catch (err) {
+                console.error(err);
+                document.getElementById('alertaTexto').textContent = 'Error al leer el archivo Excel.';
+                document.getElementById('alerta').classList.remove('hidden');
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    // ===== Render =====
+    function formatearFecha(val) {
+        if (!val) return '';
+        if (val instanceof Date) return val.toLocaleDateString('es-ES');
+        const d = new Date(val);
+        if (!isNaN(d.getTime())) return d.toLocaleDateString('es-ES');
+        return String(val);
+    }
+
+    function renderizarEquipos(lista) {
+        const grid = document.getElementById('gridEquipos');
+        grid.innerHTML = '';
+
+        const total = lista.length;
+        const conImagen = lista.filter(e => e.imagenUrl).length;
+        const verificados = lista.filter(e => String(e.verificado).includes('✅')).length;
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statConImagen').textContent = conImagen;
+        document.getElementById('statVerificados').textContent = verificados;
+        document.getElementById('statSinImagen').textContent = total - conImagen;
+
+        const txtCarpeta = carpetaSeleccionada ? ` • ${imagenesMapa.size} img. en carpeta` : '';
+        const estadoBase = document.getElementById('estado').textContent || '';
+        document.getElementById('estado').textContent = estadoBase.replace(/ \• .* img\./, '') + txtCarpeta;
+
+        if (total === 0) {
+            document.getElementById('emptyState').classList.remove('hidden');
+            return;
+        }
+
+        lista.forEach(eq => {
+            const card = document.createElement('article');
+            card.className = 'card-equipo';
+
+            const tieneImagen = !!eq.imagenUrl;
+
+            // Construir detalles extra
+            let extraHtml = '';
+            if (eq.datosExtra && Object.keys(eq.datosExtra).length > 0) {
+                const extraEntries = Object.entries(eq.datosExtra).slice(0, 4);
+                extraHtml = '<div class="detalle-extra">' +
+                    extraEntries.map(([k, v]) => `<span style="color:#888">${k}:</span> <span style="color:#ccc">${v}</span>`).join(' | ') +
+                    '</div>';
+            }
+
+            card.innerHTML = `
+                <div class="img-wrapper">
+                    ${tieneImagen
+                        ? `<img src="${eq.imagenUrl}" alt="${eq.serie}" loading="lazy">`
+                        : `<div class="img-placeholder">Sin imagen</div>`
+                    }
+                    ${tieneImagen ? `<div class="img-badge">📷 Foto</div>` : ''}
+                </div>
+                <div class="info">
+                    <div class="serie">${eq.serie || 'Sin serie'}</div>
+                    <div class="nombre">${eq.nombre || 'Sin nombre'}</div>
+                    <div class="detalle"><span class="icono">📍</span>${eq.ubicacion || '—'}</div>
+                    ${eq.fecha ? `<div class="detalle"><span class="icono">📅</span>${formatearFecha(eq.fecha)}</div>` : ''}
+                    ${String(eq.verificado).includes('✅') ? `<div class="badge-verificado">✅ Verificado</div>` : ''}
+                    ${extraHtml}
+                </div>
+            `;
+
+            card.addEventListener('click', () => {
+                if (tieneImagen) abrirImagen(eq);
+            });
+
+            grid.appendChild(card);
+        });
+    }
+
+    // ===== Filtro =====
+    document.getElementById('buscar').addEventListener('input', (e) => {
+        const q = normalizar(e.target.value);
+        const filtrado = equipos.filter(eq =>
+            normalizar(eq.serie).includes(q) ||
+            normalizar(eq.nombre).includes(q) ||
+            normalizar(eq.ubicacion).includes(q) ||
+            Object.values(eq.datosExtra || {}).some(v => normalizar(v).includes(q))
+        );
+        renderizarEquipos(filtrado);
+    });
+
+    // ===== Modal imagen =====
+    function abrirImagen(eq) {
+        const modal = document.getElementById('modalImg');
+        const img = document.getElementById('imgGrande');
+        const info = document.getElementById('infoGrande');
+        img.src = eq.imagenUrl;
+
+        let extraInfo = '';
+        if (eq.datosExtra && Object.keys(eq.datosExtra).length > 0) {
+            extraInfo = '<br><br>' + Object.entries(eq.datosExtra).map(([k, v]) => `${k}: ${v}`).join('<br>');
+        }
+
+        info.innerHTML = `
+            <strong>${eq.serie || 'Sin serie'}</strong><br>
+            ${eq.nombre ? '📋 ' + eq.nombre + '<br>' : ''}
+            ${eq.ubicacion ? '📍 ' + eq.ubicacion + '<br>' : ''}
+            ${eq.fecha ? '📅 ' + formatearFecha(eq.fecha) : ''}
+            ${extraInfo}
+        `;
+        modal.classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalImg').classList.add('hidden');
+        document.getElementById('imgGrande').src = '';
+    }
+
+    document.getElementById('cerrarModal').addEventListener('click', cerrarModal);
+    document.getElementById('modalImg').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('modalImg')) cerrarModal();
+    });
+
+    // ===== Botones =====
+    document.getElementById('btnSeleccionarImagenes').addEventListener('click', seleccionarCarpetaImagenes);
+
+    // ===== Inicializar =====
+    async function iniciar() {
+        const ok = await cargarDatosGuardados();
+        if (!ok) {
+            document.getElementById('estado').textContent = 'No hay equipos cargados. Carga el Excel desde index.html o usa el botón 📂.';
+            document.getElementById('emptyState').classList.remove('hidden');
+        }
+    }
+
+    iniciar();
+</script>
+
+</body>
+</html>
