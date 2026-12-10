@@ -1,5 +1,297 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // === INDEXEDDB PARA IMÁGENES Y EXCEL ===
+    // ═══════════════════════════════════════
+    // GITHUB SYNC CONFIGURATION
+    // ═══════════════════════════════════════
+    let GITHUB_TOKEN = '';
+    let GITHUB_REPO = '';
+    const GITHUB_BRANCH = 'main';
+    const GITHUB_EQUIPOS_PATH = 'equipos.json';
+    const GITHUB_ESTACIONES_PATH = 'estaciones.json';
+    let GITHUB_SHA_EQUIPOS = '';
+    let GITHUB_SHA_ESTACIONES = '';
+    let SYNC_ENABLED = false;
+    let SYNC_TIMER = null;
+    const SYNC_DELAY = 2000; // 2 segundos
+
+    const GITHUB_CONFIG_KEY = 'verificado_github_config';
+
+    // Cargar configuración guardada
+    function loadGitHubConfig() {
+        try {
+            const saved = localStorage.getItem(GITHUB_CONFIG_KEY);
+            if (saved) {
+                const config = JSON.parse(saved);
+                GITHUB_TOKEN = config.token || '';
+                GITHUB_REPO = config.repo || '';
+                SYNC_ENABLED = !!(GITHUB_TOKEN && GITHUB_REPO);
+                return SYNC_ENABLED;
+            }
+        } catch (e) {
+            console.error('Error cargando config GitHub:', e);
+        }
+        return false;
+    }
+
+    // Guardar configuración
+    function saveGitHubConfig(token, repo) {
+        GITHUB_TOKEN = token;
+        GITHUB_REPO = repo;
+        localStorage.setItem(GITHUB_CONFIG_KEY, JSON.stringify({
+            token: token,
+            repo: repo
+        }));
+        SYNC_ENABLED = !!(token && repo);
+    }
+
+    // Headers para API de GitHub
+    function githubHeaders() {
+        return {
+            'Authorization': `Bearer ${GITHUB_TOKEN}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+        };
+    }
+
+    // Descargar archivo de GitHub
+    async function githubDownload(path) {
+        if (!SYNC_ENABLED) return null;
+        
+        try {
+            const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${path}?ref=${GITHUB_BRANCH}&t=${Date.now()}`;
+            const response = await fetch(url, { headers: githubHeaders() });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            // Guardar SHA para futuras actualizaciones
+            if (path === GITHUB_EQUIPOS_PATH) {
+                GITHUB_SHA_EQUIPOS = data.sha;
+            } else if (path === GITHUB_ESTACIONES_PATH) {
+                GITHUB_SHA_ESTACIONES = data.sha;
+            }
+            
+            // Decodificar contenido Base64
+            const content = atob(data.content.replace(/\n/g, ''));
+            const bytes = new Uint8Array(content.length);
+            for (let i = 0; i < content.length; i++) {
+                bytes[i] = content.charCodeAt(i);
+            }
+            
+            return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+            
+        } catch (error) {
+            console.error('Error descargando de GitHub:', error);
+            updateSyncStatus('error', '❌ Error: ' + error.message);
+            return null;
+        }
+    }
+
+    // Subir archivo a GitHub
+    async function githubUpload(path, data, sha) {
+        if (!SYNC_ENABLED) return false;
+        
+        try {
+            const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+            const timestamp = new Date().toLocaleString('es-AR');
+            
+            const response = await fetch(
+                `https://api.github.com/repos/${GITHUB_REPO}/contents/${path}`,
+                {
+                    method: 'PUT',
+                    headers: githubHeaders(),
+                    body: JSON.stringify({
+                        message: `Actualización automática - ${timestamp}`,
+                        content: content,
+                        sha: sha,
+                        branch: GITHUB_BRANCH
+                    })
+                }
+            );
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || `HTTP ${response.status}`);
+            }
+            
+            const result = await response.json();
+            
+            // Actualizar SHA
+            if (path === GITHUB_EQUIPOS_PATH) {
+                GITHUB_SHA_EQUIPOS = result.content.sha;
+            } else if (path === GITHUB_ESTACIONES_PATH) {
+                GITHUB_SHA_ESTACIONES = result.content.sha;
+            }
+            
+            console.log(`✅ Guardado en GitHub: ${path}`);
+            return true;
+            
+        } catch (error) {
+            console.error('Error subiendo a GitHub:', error);
+            updateSyncStatus('error', '❌ Error guardando');
+            return false;
+        }
+    }
+
+    // Programar guardado automático
+    function scheduleSync() {
+        if (!SYNC_ENABLED) return;
+        
+        clearTimeout(SYNC_TIMER);
+        SYNC_TIMER = setTimeout(async () => {
+            await syncToGitHub();
+        }, SYNC_DELAY);
+    }
+
+    // Sincronizar datos a GitHub
+    async function syncToGitHub() {
+        if (!SYNC_ENABLED) return;
+        
+        updateSyncStatus('busy', '⏳ Guardando...');
+        
+        // Preparar datos de equipos
+        const equiposData = {
+            allSheetsData: globalAllSheetsData,
+            allSheetsHeaders: globalAllSheetsHeaders,
+            sheetNames: globalSheetNames,
+            currentSheetName: globalCurrentSheetName,
+            fileName: exportFileName.value,
+            lastSync: new Date().toISOString(),
+            version: "1.0"
+        };
+        
+        // Guardar equipos
+        const success = await githubUpload(
+            GITHUB_EQUIPOS_PATH,
+            equiposData,
+            GITHUB_SHA_EQUIPOS
+        );
+        
+        if (success) {
+            updateSyncStatus('ok', '✅ Sincronizado');
+            // También guardar en IndexedDB como respaldo
+            await saveExcelToDB();
+        } else {
+            updateSyncStatus('error', '❌ Error');
+        }
+    }
+
+    // Cargar datos desde GitHub
+    async function loadFromGitHub() {
+        if (!SYNC_ENABLED) return false;
+        
+        updateSyncStatus('busy', '⏳ Cargando...');
+        
+        const data = await githubDownload(GITHUB_EQUIPOS_PATH);
+        
+        if (data && data.allSheetsData && Object.keys(data.allSheetsData).length > 0) {
+            // Cargar datos
+            globalAllSheetsData = data.allSheetsData || {};
+            globalAllSheetsHeaders = data.allSheetsHeaders || {};
+            globalSheetNames = data.sheetNames || [];
+            globalCurrentSheetName = data.currentSheetName || '';
+            
+            if (globalCurrentSheetName) {
+                globalDataRaw = globalAllSheetsData[globalCurrentSheetName] || [];
+                globalHeaders = globalAllSheetsHeaders[globalCurrentSheetName] || [];
+            }
+            
+            if (data.fileName) {
+                exportFileName.value = data.fileName;
+            }
+            
+            updateSyncStatus('ok', '✅ Sincronizado desde GitHub');
+            
+            // También guardar en IndexedDB
+            await saveExcelToDB();
+            
+            return true;
+        }
+        
+        updateSyncStatus('error', '⚠️ Sin datos en GitHub');
+        return false;
+    }
+
+    // Actualizar indicador de estado
+    function updateSyncStatus(status, text) {
+        const indicator = document.getElementById('syncStatus');
+        if (!indicator) return;
+        
+        indicator.className = `status-indicator ${status}`;
+        indicator.textContent = text;
+    }
+
+    // Funciones globales para los botones
+    window.connectGitHub = async function() {
+        const token = document.getElementById('githubToken').value.trim();
+        const repo = document.getElementById('githubRepo').value.trim();
+        
+        if (!token || !repo) {
+            alert('⚠️ Por favor ingresa el token y el repositorio');
+            return;
+        }
+        
+        saveGitHubConfig(token, repo);
+        updateSyncStatus('busy', '⏳ Conectando...');
+        
+        // Intentar cargar datos desde GitHub
+        const success = await loadFromGitHub();
+        
+        if (success) {
+            renderTable();
+            populateLocations();
+            resultsArea.classList.remove('hidden');
+            exportBtn.disabled = false;
+            registerSerieBtn.classList.remove('disabled');
+            verifySerieBtn.classList.remove('disabled');
+            clearExcelBtn.classList.remove('hidden');
+            exportNameContainer.classList.remove('hidden');
+            
+            if (globalSheetNames.length > 0) {
+                populateSheetSelector(globalSheetNames, globalCurrentSheetName);
+            }
+            
+            alert('✅ Conectado a GitHub correctamente\n' + globalDataRaw.length + ' equipos cargados');
+        } else {
+            updateSyncStatus('ok', '✅ Conectado (sin datos previos)');
+            alert('✅ Conectado a GitHub\n\nNo hay datos previos. Los datos locales se subirán al realizar cambios.');
+        }
+    };
+
+    window.disconnectGitHub = function() {
+        if (!confirm('¿Desconectar de GitHub?\n\nLos datos locales no se perderán, pero no se sincronizarán.')) {
+            return;
+        }
+        
+        localStorage.removeItem(GITHUB_CONFIG_KEY);
+        SYNC_ENABLED = false;
+        GITHUB_TOKEN = '';
+        GITHUB_REPO = '';
+        document.getElementById('githubToken').value = '';
+        document.getElementById('githubRepo').value = '';
+        updateSyncStatus('error', '⚪ Desconectado');
+        
+        alert('✅ Desconectado de GitHub\n\nLos datos locales se mantienen en IndexedDB.');
+    };
+
+    window.toggleGitHubConfig = function() {
+        const bar = document.getElementById('githubConfigBar');
+        const btn = event.target;
+        
+        if (bar.classList.contains('hidden')) {
+            bar.classList.remove('hidden');
+            btn.textContent = '👁️ Ocultar';
+        } else {
+            bar.classList.add('hidden');
+            btn.textContent = '👁️ Mostrar';
+        }
+    };
+
+    // ═══════════════════════════════════════
+    // INDEXEDDB PARA IMÁGENES Y EXCEL
+    // ═══════════════════════════════════════
     let imageDB = null;
     const DB_NAME = 'EquiposImageDB';
     const DB_VERSION = 2; // Incrementar versión para agregar store
@@ -70,6 +362,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 store.put(excelData);
                 tx.oncomplete = () => {
                     console.log('Excel guardado en IndexedDB (hoja:', globalCurrentSheetName, ')');
+                    
+                    // Programar sincronización con GitHub
+                    scheduleSync();
+                    
                     resolve();
                 };
                 tx.onerror = () => reject(tx.error);
@@ -250,7 +546,36 @@ document.addEventListener('DOMContentLoaded', () => {
     initImageDB().then(async () => {
         console.log('ImageDB lista');
 
-        // Intentar cargar Excel guardado
+        // Cargar configuración de GitHub
+        if (loadGitHubConfig()) {
+            document.getElementById('githubToken').value = GITHUB_TOKEN;
+            document.getElementById('githubRepo').value = GITHUB_REPO;
+            console.log('Configuración GitHub cargada');
+            
+            // Intentar cargar desde GitHub primero
+            const githubLoaded = await loadFromGitHub();
+            
+            if (githubLoaded) {
+                // Datos cargados desde GitHub
+                renderTable();
+                populateLocations();
+                resultsArea.classList.remove('hidden');
+                exportBtn.disabled = false;
+                registerSerieBtn.classList.remove('disabled');
+                verifySerieBtn.classList.remove('disabled');
+                clearExcelBtn.classList.remove('hidden');
+                exportNameContainer.classList.remove('hidden');
+                
+                if (globalSheetNames.length > 0) {
+                    populateSheetSelector(globalSheetNames, globalCurrentSheetName);
+                }
+                
+                console.log('✅ Datos cargados desde GitHub');
+                return; // No cargar desde IndexedDB si ya cargamos de GitHub
+            }
+        }
+
+        // Intentar cargar Excel guardado desde IndexedDB
         const savedExcel = await loadExcelFromDB();
         if (savedExcel && savedExcel.data && savedExcel.data.length > 0) {
             // Cargar datos de múltiples hojas si existen
@@ -263,6 +588,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Cargar datos de la hoja actual
                 globalDataRaw = globalAllSheetsData[globalCurrentSheetName] || savedExcel.data;
                 globalHeaders = globalAllSheetsHeaders[globalCurrentSheetName] || savedExcel.headers;
+
+                // FALLBACK: Si headers son genéricos (Columna1, Columna2...), mapear por posición
+                const headersSonGenericos = Array.isArray(globalHeaders) && globalHeaders.every(h => typeof h === 'string' && /^columna\d+$/i.test(h));
+                if (headersSonGenericos && globalHeaders.length >= 7) {
+                    console.log('⚠️ Headers genéricos detectados (IndexedDB), aplicando mapeo por posición');
+                    const mapeoPosicion = {
+                        0: 'Ubicación Técnica',
+                        1: 'Equipo',
+                        2: 'Número de Serie',
+                        3: 'Modelo',
+                        4: 'Verificado',
+                        5: 'Imagen 1',
+                        6: 'Imagen 2'
+                    };
+                    globalHeaders = globalHeaders.map((h, i) => mapeoPosicion[i] || h);
+                    globalAllSheetsHeaders[globalCurrentSheetName] = globalHeaders;
+                    globalSheetNames.forEach(name => {
+                        const h = globalAllSheetsHeaders[name];
+                        if (h && Array.isArray(h) && h.every(hh => typeof hh === 'string' && /^columna\d+$/i.test(hh)) && h.length >= 7) {
+                            globalAllSheetsHeaders[name] = h.map((hh, i) => mapeoPosicion[i] || hh);
+                        }
+                    });
+                    console.log('✅ Headers mapeados por posición:', globalHeaders);
+                }
 
                 // Poblar selector de hojas
                 populateSheetSelector(globalSheetNames, globalCurrentSheetName);
@@ -420,6 +769,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const equipoNombre = document.getElementById('equipoNombre');
     const editSerieInput = document.getElementById('editSerieInput');
     const editLocationSelect = document.getElementById('editLocationSelect');
+    const editMarcaInput = document.getElementById('editMarcaInput');
+    const editModeloInput = document.getElementById('editModeloInput');
     const dateInput = document.getElementById('dateInput');
     const editObservaciones = document.getElementById('editObservaciones');
     const observacionesContainer = document.getElementById('observacionesContainer');
@@ -560,6 +911,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 globalHeaders = globalAllSheetsHeaders[globalCurrentSheetName];
 
                 console.log("Hoja actual:", globalCurrentSheetName, "- Headers:", globalHeaders);
+
+                // FALLBACK: Si headers son genéricos (Columna1, Columna2...), mapear por posición
+                const headersSonGenericos = Array.isArray(globalHeaders) && globalHeaders.every(h => typeof h === 'string' && /^columna\d+$/i.test(h));
+                if (headersSonGenericos && globalHeaders.length >= 7) {
+                    console.log('⚠️ Headers genéricos detectados, aplicando mapeo por posición');
+                    const mapeoPosicion = {
+                        0: 'Ubicación Técnica',
+                        1: 'Equipo',
+                        2: 'Número de Serie',
+                        3: 'Modelo',
+                        4: 'Verificado',
+                        5: 'Imagen 1',
+                        6: 'Imagen 2'
+                    };
+                    globalHeaders = globalHeaders.map((h, i) => mapeoPosicion[i] || h);
+                    globalAllSheetsHeaders[globalCurrentSheetName] = globalHeaders;
+                    globalSheetNames.forEach(name => {
+                        const h = globalAllSheetsHeaders[name];
+                        if (h && Array.isArray(h) && h.every(hh => typeof hh === 'string' && /^columna\d+$/i.test(hh)) && h.length >= 7) {
+                            globalAllSheetsHeaders[name] = h.map((hh, i) => mapeoPosicion[i] || hh);
+                        }
+                    });
+                    console.log('✅ Headers mapeados por posición:', globalHeaders);
+                }
 
                 // Poblar selector de hojas
                 populateSheetSelector(globalSheetNames, globalCurrentSheetName);
@@ -1412,6 +1787,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const serieVal = regSerieInput.value.trim().toUpperCase();
         const locVal = regLocationSelect.value;
         const obsVal = regObservaciones.value.trim();
+        const marcaVal = document.getElementById('regMarcaInput').value.trim();
+        const modeloVal = document.getElementById('regModeloInput').value.trim();
 
         if (!serieVal) {
             alert("Ingresa un número de serie.");
@@ -1425,6 +1802,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const serieKey = getColumnKey('serie');
         const locKey = getColumnKey('ubicacion') || getColumnKey('tecnica');
         const obsKey = getColumnKey('observacion');
+        const marcaKey = getColumnKey('marca');
+        const modeloKey = getColumnKey('modelo');
 
         console.log("Columnas encontradas:", { serieKey, locKey, obsKey });
         console.log("Headers:", globalHeaders);
@@ -1439,9 +1818,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const existsIndex = globalDataRaw.findIndex(row => normalize(row[serieKey]) === serieVal);
 
         if (existsIndex !== -1) {
-            // EXISTE - Actualizar observaciones e imagen
+            // EXISTE - Actualizar observaciones, marca, modelo e imagen
             if (obsKey) {
                 globalDataRaw[existsIndex][obsKey] = obsVal;
+            }
+            if (marcaKey && marcaVal) {
+                globalDataRaw[existsIndex][marcaKey] = marcaVal;
+            }
+            if (modeloKey && modeloVal) {
+                globalDataRaw[existsIndex][modeloKey] = modeloVal;
             }
 
             // Marcar como verificado automáticamente
@@ -1484,6 +1869,8 @@ document.addEventListener('DOMContentLoaded', () => {
         newRow[serieKey] = serieVal;
         if (locKey) newRow[locKey] = locVal;
         if (obsKey) newRow[obsKey] = obsVal;
+        if (marcaKey && marcaVal) newRow[marcaKey] = marcaVal;
+        if (modeloKey && modeloVal) newRow[modeloKey] = modeloVal;
 
         const dateKey = getColumnKey('calibracion') || getColumnKey('fecha');
         if (dateKey) newRow[dateKey] = new Date();
@@ -1623,6 +2010,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 editSerieInput.value = '';
             }
 
+            // Cargar marca y modelo actuales
+            const marcaKey = getColumnKey('marca');
+            const modeloKey = getColumnKey('modelo');
+            
+            if (marcaKey) {
+                editMarcaInput.value = row[marcaKey] || '';
+            } else {
+                editMarcaInput.value = '';
+            }
+            
+            if (modeloKey) {
+                editModeloInput.value = row[modeloKey] || '';
+            } else {
+                editModeloInput.value = '';
+            }
+
             // Cargar todas las observaciones
             loadObservacionesForRow(row);
 
@@ -1666,10 +2069,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const newDate = dateInput.value;
         const newLoc = editLocationSelect.value;
         const newSerie = editSerieInput.value.trim().toUpperCase();
+        const newMarca = editMarcaInput.value.trim();
+        const newModelo = editModeloInput.value.trim();
 
         const targetKey = dateInput.dataset.targetKey;
         const locKey = getColumnKey('ubicacion') || getColumnKey('tecnica');
         const serieKey = getColumnKey('serie');
+        const marcaKey = getColumnKey('marca');
+        const modeloKey = getColumnKey('modelo');
+
+        // Guardar serie
+        if (serieKey && newSerie) {
+            globalDataRaw[currentMatchIndex][serieKey] = newSerie;
+        }
+
+        // Guardar marca y modelo
+        if (marcaKey && newMarca) {
+            globalDataRaw[currentMatchIndex][marcaKey] = newMarca;
+        }
+        if (modeloKey && newModelo) {
+            globalDataRaw[currentMatchIndex][modeloKey] = newModelo;
+        }
 
         // Guardar serie
         if (serieKey && newSerie) {
