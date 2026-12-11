@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador DB - Verificado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; font-size: 1.8rem; margin-bottom: 10px; background: linear-gradient(90deg, #00d9ff, #00ff88); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 30px; font-size: 0.9rem; }
+        .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 24px; margin-bottom: 20px; backdrop-filter: blur(10px); }
+        .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #00d9ff; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .login-card { max-width: 400px; margin: 100px auto; text-align: center; }
+        .login-card h2 { color: #fff; border-bottom: none; margin-bottom: 24px; }
+        .input-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+        .input-group input { flex: 1; padding: 14px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #fff; font-size: 1rem; text-align: center; letter-spacing: 4px; }
+        .input-group input:focus { outline: none; border-color: #00d9ff; }
+        .btn { padding: 14px 28px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; }
+        .btn-primary { background: linear-gradient(90deg, #00d9ff, #00ff88); color: #0f3460; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,217,255,0.3); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+        .error-msg { color: #ff6b6b; margin-top: 12px; font-size: 0.9rem; min-height: 20px; }
+        .hidden { display: none !important; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab { padding: 10px 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #888; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
+        .tab:hover { border-color: #00d9ff; color: #00d9ff; }
+        .tab.active { background: linear-gradient(90deg, #00d9ff, #00ff88); color: #0f3460; border-color: transparent; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .json-viewer { background: #0a0a1a; border-radius: 8px; padding: 16px; max-height: 500px; overflow: auto; font-family: 'Monaco', 'Menlo', monospace; font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+        .json-key { color: #00d9ff; }
+        .json-string { color: #00ff88; }
+        .json-number { color: #ffd700; }
+        .json-boolean { color: #ff6b9d; }
+        .json-null { color: #888; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 16px; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: #00ff88; }
+        .stat-label { font-size: 0.8rem; color: #888; margin-top: 4px; }
+        .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+        .toolbar .btn { width: auto; padding: 10px 20px; font-size: 0.85rem; }
+        .last-sync { color: #888; font-size: 0.85rem; margin-left: auto; }
+        @media (max-width: 768px) { .container { padding: 12px; } .login-card { margin: 50px 12px; } .input-group { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Pantalla de login -->
+        <div class="card login-card" id="loginScreen">
+            <h2>🔐 Acceso Visualizador DB</h2>
+            <p style="color:#888; margin-bottom:24px;">Ingrese la clave para ver los datos del repositorio</p>
+            <div class="input-group">
+                <input type="password" id="passwordInput" placeholder="Clave 001" maxlength="3" autocomplete="off">
+            </div>
+            <button class="btn btn-primary" onclick="checkPassword()">Entrar</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+
+        <!-- Pantalla principal (oculta hasta login) -->
+        <div class="hidden" id="mainScreen">
+            <h1>Visualizador Base de Datos</h1>
+            <p class="subtitle">Datos sincronizados desde GitHub</p>
+
+            <div class="card">
+                <div class="toolbar">
+                    <button class="btn btn-secondary" onclick="refreshData()">🔄 Actualizar</button>
+                    <button class="btn btn-secondary" onclick="downloadJSON()">💾 Descargar JSON</button>
+                    <button class="btn btn-secondary" onclick="logout()">🚪 Salir</button>
+                    <span class="last-sync" id="lastSyncInfo">Última sincronización: --</span>
+                </div>
+                <div class="tabs" id="tabs"></div>
+            </div>
+
+            <div class="card">
+                <div class="stats" id="stats"></div>
+                <div class="tab-content active" id="content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD = '001';
+        const REPO_URL = 'https://api.github.com/repos/swisss33sss-max/Verificado/contents';
+        const RAW_BASE = 'https://raw.githubusercontent.com/swisss33sss-max/Verificado/main';
+
+        let currentData = { equipos: null, estaciones: null };
+        let currentTab = 'equipos';
+
+        // Login
+        function checkPassword() {
+            const input = document.getElementById('passwordInput');
+            const error = document.getElementById('errorMsg');
+            if (input.value === PASSWORD) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainScreen').classList.remove('hidden');
+                refreshData();
+            } else {
+                error.textContent = 'Clave incorrecta';
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function logout() {
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('errorMsg').textContent = '';
+        }
+
+        // Cargar datos
+        async function refreshData() {
+            try {
+                const [equiposRes, estacionesRes] = await Promise.all([
+                    fetch(`${RAW_BASE}/equipos.json?t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`${RAW_BASE}/estaciones.json?t=${Date.now()}`, { cache: 'no-store' })
+                ]);
+                currentData.equipos = await equiposRes.json();
+                currentData.estaciones = await estacionesRes.json();
+                renderAll();
+            } catch (e) {
+                console.error(e);
+                alert('Error cargando datos del repo');
+            }
+        }
+
+        function renderAll() {
+            renderStats();
+            renderTabs();
+            renderContent();
+        }
+
+        function renderStats() {
+            const eq = currentData.equipos || {};
+            const es = currentData.estaciones || {};
+            const sheets = (eq.sheetNames || []).length;
+            const rows = Object.values(eq.allSheetsData || {}).reduce((sum, arr) => sum + (arr?.length || 0), 0);
+            const prev = (es.preventivos || []).length;
+            const corr = (es.correctivos || []).length;
+            const sumi = (es.suministros || []).length;
+            const vol = (es.volumenes || []).length;
+            const cert = (es.certificados || []).length;
+            const lastSync = eq.lastSync || es.lastSync || '--';
+
+            document.getElementById('stats').innerHTML = `
+                <div class="stat"><div class="stat-value">${sheets}</div><div class="stat-label">Hojas Equipos</div></div>
+                <div class="stat"><div class="stat-value">${rows}</div><div class="stat-label">Registros Equipos</div></div>
+                <div class="stat"><div class="stat-value">${prev}</div><div class="stat-label">Preventivos</div></div>
+                <div class="stat"><div class="stat-value">${corr}</div><div class="stat-label">Correctivos</div></div>
+                <div class="stat"><div class="stat-value">${sumi}</div><div class="stat-label">Suministros</div></div>
+                <div class="stat"><div class="stat-value">${vol}</div><div class="stat-label">Volúmenes</div></div>
+                <div class="stat"><div class="stat-value">${cert}</div><div class="stat-label">Certificados</div></div>
+            `;
+            document.getElementById('lastSyncInfo').textContent = `Última sincronización: ${lastSync}`;
+        }
+
+        function renderTabs() {
+            const tabs = document.getElementById('tabs');
+            tabs.innerHTML = `
+                <button class="tab ${currentTab === 'equipos' ? 'active' : ''}" onclick="switchTab('equipos')">📊 Equipos (${(currentData.equipos?.sheetNames || []).length} hojas)</button>
+                <button class="tab ${currentTab === 'estaciones' ? 'active' : ''}" onclick="switchTab('estaciones')">🏭 Estaciones</button>
+                <button class="tab ${currentTab === 'raw-equipos' ? 'active' : ''}" onclick="switchTab('raw-equipos')">📄 JSON Equipos</button>
+                <button class="tab ${currentTab === 'raw-estaciones' ? 'active' : ''}" onclick="switchTab('raw-estaciones')">📄 JSON Estaciones</button>
+            `;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            renderTabs();
+            renderContent();
+        }
+
+        function renderContent() {
+            const el = document.getElementById('content');
+            switch (currentTab) {
+                case 'equipos':
+                    el.innerHTML = formatEquipos(currentData.equipos);
+                    break;
+                case 'estaciones':
+                    el.innerHTML = formatEstaciones(currentData.estaciones);
+                    break;
+                case 'raw-equipos':
+                    el.innerHTML = `<div class="json-viewer">${syntaxHighlight(JSON.stringify(currentData.equipos, null, 2))}</div>`;
+                    break;
+                case 'raw-estaciones':
+                    el.innerHTML = `<div class="json-viewer">${syntaxHighlight(JSON.stringify(currentData.estaciones, null, 2))}</div>`;
+                    break;
+            }
+        }
+
+        function formatEquipos(data) {
+            if (!data || !data.allSheetsData) return '<p style="color:#888">Sin datos</p>';
+            let html = '';
+            for (const [sheetName, rows] of Object.entries(data.allSheetsData)) {
+                if (!rows?.length) continue;
+                html += `<h3 style="color:#00d9ff; margin:16px 0 8px;">${sheetName} (${rows.length} registros)</h3>`;
+                html += '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:0.75rem;">';
+                const headers = data.allSheetsHeaders?.[sheetName] || Object.keys(rows[0] || {});
+                html += '<thead><tr>' + headers.map(h => `<th style="text-align:left; padding:6px; border-bottom:1px solid #333; color:#00d9ff;">${h}</th>`).join('') + '</tr></thead><tbody>';
+                rows.slice(0, 50).forEach((row, i) => {
+                    html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.05);">' + headers.map(h => `<td style="padding:6px; color:${i%2?'#ccc':'#fff'}">${row[h] ?? ''}</td>`).join('') + '</tr>';
+                });
+                if (rows.length > 50) html += `<tr><td colspan="${headers.length}" style="padding:10px; text-align:center; color:#888;">... y ${rows.length - 50} más</td></tr>`;
+                html += '</tbody></div>';
+            }
+            return html || '<p style="color:#888">Sin hojas con datos</p>';
+        }
+
+        function formatEstaciones(data) {
+            if (!data) return '<p style="color:#888">Sin datos</p>';
+            const sections = [
+                { key: 'preventivos', label: 'Preventivos', icon: '🔧' },
+                { key: 'correctivos', label: 'Correctivos', icon: '🔨' },
+                { key: 'suministros', label: 'Suministros', icon: '📦' },
+                { key: 'volumenes', label: 'Volúmenes', icon: '📏' },
+                { key: 'certificados', label: 'Certificados', icon: '📜' }
+            ];
+            let html = '';
+            sections.forEach(s => {
+                const arr = data[s.key] || [];
+                if (!arr.length) return;
+                html += `<h3 style="color:#00d9ff; margin:16px 0 8px;">${s.icon} ${s.label} (${arr.length})</h3>`;
+                html += '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:0.75rem;">';
+                const headers = Object.keys(arr[0] || {});
+                html += '<thead><tr>' + headers.map(h => `<th style="text-align:left; padding:6px; border-bottom:1px solid #333; color:#00d9ff;">${h}</th>`).join('') + '</tr></thead><tbody>';
+                arr.slice(0, 50).forEach((row, i) => {
+                    html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.05);">' + headers.map(h => `<td style="padding:6px; color:${i%2?'#ccc':'#fff'}">${row[h] ?? ''}</td>`).join('') + '</tr>';
+                });
+                if (arr.length > 50) html += `<tr><td colspan="${headers.length}" style="padding:10px; text-align:center; color:#888;">... y ${arr.length - 50} más</td></tr>`;
+                html += '</tbody></div>';
+            });
+            return html || '<p style="color:#888">Sin registros en estaciones</p>';
+        }
+
+        function syntaxHighlight(json) {
+            return json
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:?))/g, (m) => `<span class="${m.endsWith(':') ? 'json-key' : 'json-string'}">${m}</span>`)
+                .replace(/\b(true|false)\b/g, '<span class="json-boolean">$1</span>')
+                .replace(/\b(null)\b/g, '<span class="json-null">$1</span>')
+                .replace(/\b(-?\d+\.?\d*)\b/g, '<span class="json-number">$1</span>');
+        }
+
+        function downloadJSON() {
+            const blob = new Blob([JSON.stringify({ equipos: currentData.equipos, estaciones: currentData.estaciones }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `verificado-db-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Enter en input
+        document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+    </script>
+</body>
+</html>
