@@ -682,9 +682,11 @@
 
   "ROCHE DIAGNOSTICS COBAS® E 6000": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Analizador de inmunoensayo por electroquimioluminiscencia (ECLIA). Alta producción para laboratorios de gran volumen. Parte del sistema cobas 6000.", "detalles": "El cobas e 6000 es el módulo de inmunoensayo de alta producción del sistema cobas 6000 de Roche. Utiliza tecnología de electroquimioluminiscencia (ECLIA/Elecsys) para determinaciones cuantitativas y cualitativas in vitro. Las muestras son transportadas al módulo por la unidad central del cobas 6000. Parámetros: marcadores cardíacos (troponina, BNP, NT-proBNP), hormonas tiroideas, fertilidad, oncología (AFP, PSA, CEA), enfermedades infecciosas (hepatitis B/C, VIH), autoinmunidad, anemia y más." },
   "COBAS E 6000": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo ECLIA de alta producción. Parte del sistema cobas 6000.", "detalles": "El cobas e 6000 utiliza tecnología Elecsys (ECLIA) para determinaciones IVD cuantitativas y cualitativas. Compatible con el sistema cobas 6000. Parámetros: marcadores cardíacos, hormonas tiroideas, fertilidad, oncología, enfermedades infecciosas, autoinmunidad, anemia." },
+  "COBAS® E 6000": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo ECLIA de alta producción. Parte del sistema cobas 6000.", "detalles": "El cobas e 6000 utiliza tecnología Elecsys (ECLIA) para determinaciones IVD cuantitativas y cualitativas. Compatible con el sistema cobas 6000. Parámetros: marcadores cardíacos, hormonas tiroideas, fertilidad, oncología, enfermedades infecciosas, autoinmunidad, anemia." },
 
   "ROCHE DIAGNOSTICS COBAS® E 601": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo por electroquimioluminiscencia (ECLIA). Totalmente automatizado, parte del sistema cobas 6000.", "detalles": "El cobas e 601 es un módulo de análisis de inmunoensayo totalmente automatizado del sistema cobas 6000. Utiliza tecnología Elecsys (electroquimioluminiscencia, ECLIA) para determinaciones cuantitativas y cualitativas in vitro. Integrado con la unidad central cobas 6000 que transporta las muestras. Amplio menú de ensayos: marcadores cardíacos (troponina T, NT-proBNP), hormonas tiroideas (TSH, T3, T4), fertilidad (FSH, LH, estradiol, progesterona), oncología (AFP, PSA, CA125, CEA), enfermedades infecciosas (hepatitis B/C, VIH), vitaminas y más." },
   "COBAS E 601": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo ECLIA totalmente automatizado. Parte del sistema cobas 6000.", "detalles": "El cobas e 601 utiliza tecnología Elecsys (ECLIA) integrado en el sistema cobas 6000. Amplio menú: marcadores cardíacos, hormonas, oncología, enfermedades infecciosas, vitaminas." },
+  "COBAS® E 601": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo ECLIA totalmente automatizado. Parte del sistema cobas 6000.", "detalles": "El cobas e 601 utiliza tecnología Elecsys (ECLIA) integrado en el sistema cobas 6000. Amplio menú: marcadores cardíacos, hormonas, oncología, enfermedades infecciosas, vitaminas." },
 
   "WERFEN BIO-FLASH": { "marca": "Werfen (Inova Diagnostics)", "tipo": "Analizador de quimioluminiscencia para autoinmunidad", "descripcionBreve": "Analizador compacto de quimioluminiscencia (CIA) para autoinmunidad. Acceso aleatorio, hasta 450 resultados por turno. Elimina el procesamiento por lotes.", "detalles": "El Werfen BIO-FLASH es un analizador de quimioluminiscencia (CIA) totalmente automatizado y de acceso aleatorio diseñado específicamente para laboratorios de autoinmunidad. Genera hasta 450 resultados por turno de trabajo. Curvas de calibración estables que hacen eficientes incluso los ensayos más especializados. Compacto: libera espacio en el laboratorio logrando excelente producción. Elimina el procesamiento por lotes típico de técnicas enzimáticas. Menú: anticuerpos antinucleares (ANA), ANCA (PR3, MPO), anti-dsDNA, antifosfolípidos, enfermedad celíaca, artritis reumatoide, entre otros." },
   "BIO-FLASH": { "marca": "Werfen (Inova Diagnostics)", "tipo": "Analizador de quimioluminiscencia para autoinmunidad", "descripcionBreve": "Analizador CIA de acceso aleatorio para autoinmunidad. Hasta 450 resultados/turno. Sin procesamiento por lotes.", "detalles": "El BIO-FLASH de Werfen es un analizador CIA totalmente automatizado para autoinmunidad. Genera hasta 450 resultados/turno. Curvas de calibración estables, compacto y de fácil uso. Menú amplio: ANA, ANCA, anti-dsDNA, antifosfolípidos, entre otros." },
@@ -732,14 +734,40 @@
 
     function parsearMarcaModelo(raw) {
         if (!raw) return { marca: '', modelo: raw || '' };
+        const s = String(raw).trim();
+
+        // Ignorar valores inválidos
+        if (s === 'System.Xml.XmlElement' || s === 'Modelo.t' || s === 'PerkinElmertt' || s === '') {
+            return { marca: '', modelo: '' };
+        }
+
         // Formato: "Marca: X | Modelo: Y"
-        let m = raw.match(/Marca:\s*([^|]+)\|?\s*Modelo:\s*(.+)/i);
+        let m = s.match(/Marca:\s*([^|]+)\|\s*Modelo:\s*(.+)/i);
         if (m) return { marca: m[1].trim(), modelo: m[2].trim() };
-        // Formato con tabulaciones: "Marca:tXtModelo:tY"
-        m = raw.match(/Marca:t(.+?)tModelo:t(.*)/i);
+
+        // Formato con tab literal o "t" como separador: "Marca:tXtModelo:tY"
+        m = s.match(/Marca:[\t](.+?)[\t]Modelo:[\t](.*)/i);
         if (m) return { marca: m[1].trim(), modelo: m[2].trim() };
+
+        // Formato "Marca:tXtModelo:tY" (t como caracter literal)
+        m = s.match(/^Marca:t(.+?)tModelo:t(.*)$/i);
+        if (m) return { marca: m[1].trim(), modelo: m[2].trim() };
+
+        // Formato con solo Marca sin modelo: "Marca:tDIRUItBernardo LewtModelo:t"
+        m = s.match(/^Marca:t(.+?)tModelo:t\s*$/i);
+        if (m) return { marca: m[1].trim(), modelo: '' };
+
+        // Formato "Nombre Apellido BIO-FLASH" con doble espacio (Werfen  BIO-FLASH)
+        // Formato "Roche Diagnostics  cobas® e 601"
+        m = s.match(/^([A-Za-záéíóúÁÉÍÓÚüÜñÑ\s]+)\s{2,}(.+)$/);
+        if (m) return { marca: m[1].trim(), modelo: m[2].trim() };
+
+        // Formato "bioMérieux VIDAS 3. [1, 2]" - limpiar referencias
+        const limpio = s.replace(/\.\s*\[\d+.*?\]/g, '').trim();
+        if (limpio !== s) return { marca: '', modelo: limpio };
+
         // Solo modelo
-        return { marca: '', modelo: raw.trim() };
+        return { marca: '', modelo: s };
     }
 
     function getFichaModelo(raw) {
