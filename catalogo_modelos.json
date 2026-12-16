@@ -1,0 +1,158 @@
+{
+  "5424": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "ARCHITECT C16000": {
+    "marca": "Abbott Diagnostics",
+    "tipo": "Analizador de química clínica",
+    "descripcionBreve": "Analizador bioquímico de alta producción, hasta 1800 pruebas/hora. Fotometría, potenciometría y turbidimetría.",
+    "detalles": "El Abbott ARCHITECT c16000 es un analizador de química clínica de alta producción diseñado para laboratorios de gran volumen. Realiza hasta 1800 pruebas por hora mediante tecnología fotométrica, potenciométrica y turbidimétrica. Capacidad de carga: 215 muestras y hasta 130 reactivos refrigerados. Comparte portamuestras universal y cartuchos de reactivos con toda la familia ARCHITECT. Incluye tecnología SmartWash para reducir interferencias. Analiza suero, plasma y orina. Parámetros: glucosa, creatinina, urea, proteínas, enzimas cardíacas, electrolitos, lípidos, entre otros."
+  },
+  "ARCHITECT I2000": {
+    "marca": "Abbott Diagnostics",
+    "tipo": "Analizador de inmunoensayo",
+    "descripcionBreve": "Analizador de inmunoensayo por quimioluminiscencia, hasta 200 pruebas/hora. Capacidad de 65 muestras.",
+    "detalles": "El Abbott ARCHITECT i2000 es un analizador de inmunoensayo automatizado que utiliza tecnología CMIA (quimioluminiscencia de micropartículas). Realiza hasta 200 pruebas por hora con un tiempo al primer resultado de 29 minutos. Carga hasta 65 muestras. Volumen mínimo de muestra: 100 µL. Menú de ensayos incluye marcadores de enfermedades infecciosas (VIH, hepatitis B/C, sífilis), hormonas tiroideas, marcadores cardíacos, fármacos inmunosupresores y oncología. Compatible con la plataforma integrada ARCHITECT."
+  },
+  "ARCHITECT I2000 SR": {
+    "marca": "Abbott Diagnostics",
+    "tipo": "Analizador de inmunoensayo",
+    "descripcionBreve": "Versión SR del ARCHITECT i2000, 200 pruebas/hora, 135 muestras y 25 reactivos refrigerados. Capacidad STAT.",
+    "detalles": "El Abbott ARCHITECT i2000SR es la versión mejorada del i2000, con protocolos flexibles para gestión eficiente del flujo de trabajo. Capacidad de 135 muestras y 25 posiciones de reactivos refrigerados. Mantiene 200 pruebas/hora. Incluye gestión de muestras urgentes (STAT), software integrado para inventario y trazabilidad, y compatibilidad con sistemas de automatización de laboratorio. Mismo menú amplio de ensayos que el i2000: hormonas, marcadores cardíacos, enfermedades infecciosas, fármacos."
+  },
+  "CH30RF200": {
+    "marca": "Horiba ABX",
+    "tipo": "Analizador hematológico",
+    "descripcionBreve": "Analizador hematológico de 3 diferenciales, 18-19 parámetros, hasta 60 muestras/hora.",
+    "detalles": "El Horiba ABX Micros 60 (modelo CH30RF200) es un analizador hematológico de contador de células compacto con diferencial de 3 partes. Parámetros: WBC, RBC, HGB, HCT, MCV, MCH, MCHC, PLT, MPV, RDW, LYM (% y #), MON (% y #), GRA (% y #), con histogramas de WBC, RBC y PLT. Velocidad: hasta 60 muestras por hora en modo tubo abierto. Dimensiones: 42 x 36 x 32 cm, peso 14 kg. Alimentación: 90-240V / 50-60Hz. Pantalla LCD. Almacena hasta 78 resultados."
+  },
+  "CLASE II-A2": {
+    "marca": "Varias (Thermo Fisher, Labconco, Telstar, entre otras)",
+    "tipo": "Cabina de bioseguridad",
+    "descripcionBreve": "Cabina de seguridad biológica Clase II Tipo A2. Protege al operador, producto y medio ambiente. Flujo laminar vertical con recirculación del 70%.",
+    "detalles": "La cabina de seguridad biológica Clase II Tipo A2 es el estándar para trabajo con agentes biológicos de nivel BSL-1 y BSL-2. Opera con flujo de aire laminar vertical descendente: recircula el 70% del aire filtrado por HEPA al interior y expulsa el 30% al exterior. Velocidad de entrada de aire mínima: 0.5 m/s. Filtros HEPA con eficiencia ≥99.97% para partículas de 0.3 µm. Iluminación fluorescente y UV germicida. Certificación NSF/ANSI 49 o EN 12469. Parámetros de control: velocidad de flujo, integridad de filtros HEPA, presión diferencial."
+  },
+  "COBAS U601": {
+    "marca": "Roche Diagnostics",
+    "tipo": "Analizador de orina - tiras reactivas",
+    "descripcionBreve": "Analizador automatizado de tiras de orina. Determinación cualitativa/semicuantitativa de 10 parámetros urinarios. Alta resolución fotométrica.",
+    "detalles": "El cobas u 601 es un sistema totalmente automatizado de análisis de orina por tiras reactivas. Combina las tiras Combur-Test con fotometría de nueva generación y captura imágenes de alta resolución de las almohadillas de las tiras. Parámetros determinados: pH, leucocitos, nitrito, proteínas, glucosa, cuerpos cetónicos, urobilinógeno, bilirrubina, eritrocitos, densidad específica, color y turbidez. Diseñado para laboratorio clínico. Opera junto al cobas u 701 en la línea de urinálisis cobas 4800."
+  },
+  "COBAS U701": {
+    "marca": "Roche Diagnostics",
+    "tipo": "Analizador de microscopía urinaria",
+    "descripcionBreve": "Microscopio digital automatizado para sedimento urinario. Algoritmo de red neuronal, 116 muestras/hora.",
+    "detalles": "El cobas u 701 es un analizador de microscopía urinaria que utiliza un microscopio digital para capturar imágenes de campo de alta potencia (HPF), idénticas a las de microscopía manual. Analiza automáticamente las partículas con un algoritmo basado en redes neuronales. Parámetros: cuantificación de eritrocitos y leucocitos; determinación semicuantitativa de células epiteliales, bacterias y cilindros hialinos; determinación cualitativa de cilindros patológicos, cristales, levaduras, moco y espermatozoides. Capacidad: 116 muestras/hora. Trabaja de forma integrada con el cobas u 601."
+  },
+  "COBAS Z480": {
+    "marca": "Roche Diagnostics",
+    "tipo": "Analizador PCR en tiempo real",
+    "descripcionBreve": "Sistema de PCR en tiempo real en placa. Amplificación y detección de ácidos nucleicos para diagnóstico IVD. Parte del sistema cobas 4800.",
+    "detalles": "El cobas z 480 es un sistema automatizado basado en placas para amplificación y detección de ácidos nucleicos mediante PCR en tiempo real. Componente del sistema cobas 4800. Diseñado para diagnóstico in vitro (IVD) de muestras humanas. Aplicaciones: detección de VIH, HPV, hepatitis B y C, Chlamydia/Gonorrhoeae, marcadores oncológicos (KRAS, BRAF, EGFR, PIK3CA). Sistema operativo: Windows 10. Proporciona resultados cualitativos y cuantitativos según el ensayo utilizado."
+  },
+  "DCA-300 RVT": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "DML 3000": {
+    "marca": "QIAGEN (Digene)",
+    "tipo": "Luminómetro de microplacas",
+    "descripcionBreve": "Luminómetro para placas de 96 pocillos. Mide luminiscencia tipo glow. Para ensayos Hybrid Capture 2 (HC2) de detección de ADN.",
+    "detalles": "El DML 3000 (Digene Microplate Luminometer) es un luminómetro de microplacas diseñado para usarse con los ensayos Hybrid Capture 2 de QIAGEN. Permite mediciones precisas de luminiscencia de tipo 'glow' (emisión sostenida) en placas de 96 pocillos. Principal aplicación: detección de ADN de HPV de alto riesgo (Papilomavirus Humano), Chlamydia trachomatis y Neisseria gonorrhoeae. Aprobado por FDA para uso diagnóstico (PMA P890064). Incluye software HC2 para control de resultados y validación de ensayos."
+  },
+  "ECLIPSE EI": {
+    "marca": "Nikon",
+    "tipo": "Microscopio óptico educativo/rutina",
+    "descripcionBreve": "Microscopio óptico para enseñanza y laboratorio de rutina. Campo claro, 4 objetivos, platina mecánica 76x30 mm.",
+    "detalles": "El Nikon ECLIPSE Ei es un microscopio óptico compacto diseñado para enseñanza y trabajo de rutina en laboratorio clínico. Tubo binocular EC-T-TB inclinado a 30°, distancia pupilar 50-75 mm, altura de punto ocular ajustable a 2 posiciones. Revólver cuádruple de tipo invertido integrado. Platina mecánica rectangular incorporada con portamuestras, vernier calibrado, recorrido 76 mm (X) × 30 mm (Y). Compatible con objetivos CFI BE2 Plan Acromático: 4x, 10x, 40x. Sistema de iluminación LED integrado. Compatible con cámara Digital Sight 1000."
+  },
+  "G26": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "LC-5": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "M-23": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "MAGNA PURE 24": {
+    "marca": "Roche Diagnostics",
+    "tipo": "Sistema de extracción de ácidos nucleicos",
+    "descripcionBreve": "Extracción automatizada de ADN/ARN para hasta 24 muestras. Sistema IVD con automatización completa (walkaway).",
+    "detalles": "El MagNA Pure 24 es un sistema totalmente automatizado de purificación de ácidos nucleicos para diagnóstico in vitro. Procesa hasta 24 muestras por corrida con mínima intervención del usuario. Basado en tecnología de partículas magnéticas. Tipos de muestra compatibles: sangre entera hasta 1000 µL, plasma hasta 4000 µL, tejido fresco congelado hasta 5 mg, tejido fijado en formol/parafina hasta 6 mm³, células cultivadas hasta 1×10⁶, material biológico humano para ácidos nucleicos bacterianos/fúngicos/virales. Incluye software integrado para gestión de protocolos y trazabilidad."
+  },
+  "MASSON": {
+    "marca": "Varias (técnica histológica)",
+    "tipo": "Equipo/reactivo para tinción histológica",
+    "descripcionBreve": "Tinción tricrómica de Masson para tejidos. Diferencia colágeno, músculo y otros componentes del tejido conectivo.",
+    "detalles": "La tinción tricrómica de Masson es un método histológico estándar para diferenciar componentes del tejido conectivo. Tiñe el colágeno en azul/verde, el músculo en rojo y los núcleos en negro. Ampliamente usada en patología para diagnóstico de fibrosis hepática, renal, cardíaca y pulmonar. Los equipos asociados incluyen procesadores de tejidos, micrótomos y estaciones de tinción automatizada. Los parámetros técnicos varían según el fabricante del equipo de tinción (Leica, Sakura, Thermo Fisher)."
+  },
+  "MEDICA PRO 120": {
+    "marca": "ELGA LabWater (Veolia)",
+    "tipo": "Sistema de purificación de agua de laboratorio",
+    "descripcionBreve": "Sistema de agua ultrapura CLRW para laboratorio clínico. Producción 120 L/hora, caudal 4 L/min, reservorio de 50 L.",
+    "detalles": "El ELGA MEDICA Pro 120 es un sistema de purificación de agua diseñado para laboratorios clínicos de alto volumen. Produce agua de grado CLRW (Clinical Laboratory Reagent Water) según normas CLSI. Producción: 120 L/hora. Caudal de distribución: hasta 4 L/min. Incluye reservorio interno de 50 litros. Diseño compacto en un único sistema integrado con todos los componentes de purificación. Disponible en variantes R (resina de intercambio iónico) y EDI (electro-desionización 'Pulse Technology'). Humedad relativa máxima de operación: 80% hasta 31°C."
+  },
+  "M-PLATE": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "MULTI-BIOK": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "PATHFINDER 9000 PLUS": {
+    "marca": "Brooks Automation",
+    "tipo": "Sistema de automatización preanalítica",
+    "descripcionBreve": "Estación robótica de alta velocidad para distribución de muestras en laboratorio de patología. Automatiza recepción, seguimiento, subdivisión y archivo.",
+    "detalles": "El PathFinder 9000 Plus de Brooks Automation es una estación de trabajo robótica de alta velocidad para la gestión preanalítica de muestras en laboratorios de patología clínica. Automatiza la recepción, seguimiento por código de barras, subdivisión (alícuotas) y archivo de tubos de sangre, suero u orina. Integra módulos de desenganchado (decapper), clasificación y almacenamiento. Compatible con sistemas de información de laboratorio (LIS) y con múltiples analizadores en línea. Reduce el tiempo de respuesta (TAT) y los errores manuales de manipulación."
+  },
+  "PRIMO STAR": {
+    "marca": "Carl Zeiss",
+    "tipo": "Microscopio óptico de campo claro",
+    "descripcionBreve": "Microscopio compacto para diagnóstico clínico y docencia. Resolución hasta 0.2 µm. Iluminación LED fija Köhler.",
+    "detalles": "El ZEISS Primo Star (y su versión Primostar 3) es un microscopio óptico compacto diseñado para laboratorio clínico, diagnóstico y enseñanza. Resuelve estructuras de 0.2 a 5 µm, permitiendo la observación de Mycobacterium tuberculosis (estándar oro para baciloscopia con tinción Ziehl-Neelsen). Iluminación LED de larga duración con iluminación Köhler fija. Materiales sólidos y resistentes con énfasis en estabilidad mecánica. Disponible en versión estándar e iLED para aplicaciones especiales. Listo para uso inmediato al enchufar, sin necesidad de ajuste de Köhler en versión Primostar 1."
+  },
+  "PS360-R1": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "SK-O330 PRO": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "SMART 32": {
+    "marca": "Desconocida",
+    "tipo": "Equipo de laboratorio",
+    "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.",
+    "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor."
+  },
+  "STA-RMAX2": {
+    "marca": "Diagnostica Stago",
+    "tipo": "Analizador de coagulación",
+    "descripcionBreve": "Analizador de coagulación de alta producción. 250 pruebas/hora, 215 muestras. Gestión de STAT y acceso aleatorio.",
+    "detalles": "El Stago STA R Max2 es un analizador de coagulación totalmente automatizado de la generación Max de Stago. Realiza hasta 250 pruebas por hora con capacidad de carga de 215 muestras, la mayor del sector en su categoría. Trabaja con plasma humano. Incluye gestión real de muestras urgentes (STAT), acceso aleatorio y manejo de tubos con tapa. Compatible con sistemas de automatización total de laboratorio (TLA). Detecta trastornos hemostáticos y monitoriza tratamientos anticoagulantes. El sistema incorpora control de calidad preanalítico: detecta muestras hemolíticas, lipémicas e ictéricas."
+  }
+}

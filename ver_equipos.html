@@ -409,6 +409,138 @@
             header { flex-direction: column; align-items: flex-start; gap: 12px; }
             h1 { font-size: 1.5rem; }
         }
+
+        /* ===== Descripción del modelo en tarjeta ===== */
+        .card-desc-breve {
+            font-size: 0.78rem;
+            color: #bbb;
+            margin-top: 6px;
+            line-height: 1.4;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            padding-top: 7px;
+        }
+        .card-desc-breve .marca-tag {
+            display: inline-block;
+            background: rgba(0,217,255,0.12);
+            color: #00d9ff;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .btn-detalles {
+            margin-top: 8px;
+            padding: 6px 14px;
+            background: rgba(0,255,136,0.12);
+            color: #00ff88;
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn-detalles:hover {
+            background: rgba(0,255,136,0.22);
+            transform: translateY(-1px);
+        }
+
+        /* ===== Modal de detalles del modelo ===== */
+        .modal-detalles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-detalles.hidden { display: none; }
+
+        .modal-detalles-box {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 1px solid rgba(0,217,255,0.3);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 620px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,217,255,0.15);
+        }
+
+        .modal-detalles-box .close-det {
+            position: absolute;
+            top: 16px; right: 20px;
+            font-size: 1.8rem;
+            color: #aaa;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+        .modal-detalles-box .close-det:hover { color: #fff; }
+
+        .modal-detalles-box .det-marca {
+            display: inline-block;
+            background: rgba(0,217,255,0.12);
+            color: #00d9ff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .modal-detalles-box .det-tipo {
+            display: inline-block;
+            background: rgba(255,255,255,0.08);
+            color: #aaa;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            margin-bottom: 12px;
+            margin-left: 6px;
+        }
+        .modal-detalles-box h2 {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        .modal-detalles-box .det-equipo-nombre {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 18px;
+        }
+        .modal-detalles-box .det-seccion-titulo {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #00d9ff;
+            margin-bottom: 8px;
+            margin-top: 20px;
+        }
+        .modal-detalles-box .det-texto {
+            font-size: 0.9rem;
+            color: #ccc;
+            line-height: 1.6;
+        }
+        .modal-detalles-box .det-divider {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            margin: 20px 0;
+        }
+        .modal-detalles-box .det-sin-info {
+            background: rgba(255,200,0,0.08);
+            border: 1px solid rgba(255,200,0,0.2);
+            color: #ffc800;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
     </style>
 </head>
 <body>
@@ -477,6 +609,23 @@
     </div>
 </div>
 
+<!-- Modal detalles del modelo -->
+<div id="modalDetalles" class="modal-detalles hidden">
+    <div class="modal-detalles-box">
+        <span class="close-det" id="cerrarDetalles">&times;</span>
+        <span class="det-marca" id="detMarca"></span>
+        <span class="det-tipo" id="detTipo"></span>
+        <h2 id="detModelo"></h2>
+        <div class="det-equipo-nombre" id="detEquipoNombre"></div>
+        <hr class="det-divider">
+        <div class="det-seccion-titulo">📋 Funcionalidad</div>
+        <div class="det-texto" id="detDescBreve"></div>
+        <hr class="det-divider">
+        <div class="det-seccion-titulo">🔬 Parámetros técnicos</div>
+        <div class="det-texto" id="detDetalles"></div>
+    </div>
+</div>
+
 <!-- Modal imagen grande -->
 <div id="modalImg" class="modal-img hidden">
     <div class="close-modal" id="cerrarModal">&times;</div>
@@ -485,6 +634,87 @@
 </div>
 
 <script>
+    // ===== Catálogo de modelos (embebido para compatibilidad con file://) =====
+    const catalogoModelos = {
+  "5424": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.", "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor." },
+  "ARCHITECT C16000": { "marca": "Abbott Diagnostics", "tipo": "Analizador de química clínica", "descripcionBreve": "Analizador bioquímico de alta producción, hasta 1800 pruebas/hora. Fotometría, potenciometría y turbidimetría.", "detalles": "El Abbott ARCHITECT c16000 es un analizador de química clínica de alta producción diseñado para laboratorios de gran volumen. Realiza hasta 1800 pruebas por hora mediante tecnología fotométrica, potenciométrica y turbidimétrica. Capacidad de carga: 215 muestras y hasta 130 reactivos refrigerados. Comparte portamuestras universal y cartuchos de reactivos con toda la familia ARCHITECT. Incluye tecnología SmartWash para reducir interferencias. Analiza suero, plasma y orina. Parámetros: glucosa, creatinina, urea, proteínas, enzimas cardíacas, electrolitos, lípidos, entre otros." },
+  "ARCHITECT I2000": { "marca": "Abbott Diagnostics", "tipo": "Analizador de inmunoensayo", "descripcionBreve": "Analizador de inmunoensayo por quimioluminiscencia, hasta 200 pruebas/hora. Capacidad de 65 muestras.", "detalles": "El Abbott ARCHITECT i2000 es un analizador de inmunoensayo automatizado que utiliza tecnología CMIA (quimioluminiscencia de micropartículas). Realiza hasta 200 pruebas por hora con un tiempo al primer resultado de 29 minutos. Carga hasta 65 muestras. Volumen mínimo de muestra: 100 µL. Menú de ensayos incluye marcadores de enfermedades infecciosas (VIH, hepatitis B/C, sífilis), hormonas tiroideas, marcadores cardíacos, fármacos inmunosupresores y oncología. Compatible con la plataforma integrada ARCHITECT." },
+  "ARCHITECT I2000 SR": { "marca": "Abbott Diagnostics", "tipo": "Analizador de inmunoensayo", "descripcionBreve": "Versión SR del ARCHITECT i2000, 200 pruebas/hora, 135 muestras y 25 reactivos refrigerados. Capacidad STAT.", "detalles": "El Abbott ARCHITECT i2000SR es la versión mejorada del i2000, con protocolos flexibles para gestión eficiente del flujo de trabajo. Capacidad de 135 muestras y 25 posiciones de reactivos refrigerados. Mantiene 200 pruebas/hora. Incluye gestión de muestras urgentes (STAT), software integrado para inventario y trazabilidad, y compatibilidad con sistemas de automatización de laboratorio. Mismo menú amplio de ensayos que el i2000: hormonas, marcadores cardíacos, enfermedades infecciosas, fármacos." },
+  "CH30RF200": { "marca": "Horiba ABX", "tipo": "Analizador hematológico", "descripcionBreve": "Analizador hematológico de 3 diferenciales, 18-19 parámetros, hasta 60 muestras/hora.", "detalles": "El Horiba ABX Micros 60 (modelo CH30RF200) es un analizador hematológico de contador de células compacto con diferencial de 3 partes. Parámetros: WBC, RBC, HGB, HCT, MCV, MCH, MCHC, PLT, MPV, RDW, LYM (% y #), MON (% y #), GRA (% y #), con histogramas de WBC, RBC y PLT. Velocidad: hasta 60 muestras por hora en modo tubo abierto. Dimensiones: 42 x 36 x 32 cm, peso 14 kg. Alimentación: 90-240V / 50-60Hz. Pantalla LCD. Almacena hasta 78 resultados." },
+  "CLASE II-A2": { "marca": "Varias (Thermo Fisher, Labconco, Telstar)", "tipo": "Cabina de bioseguridad", "descripcionBreve": "Cabina de seguridad biológica Clase II Tipo A2. Protege al operador, producto y medio ambiente. Flujo laminar vertical con recirculación del 70%.", "detalles": "La cabina de seguridad biológica Clase II Tipo A2 es el estándar para trabajo con agentes biológicos de nivel BSL-1 y BSL-2. Opera con flujo de aire laminar vertical descendente: recircula el 70% del aire filtrado por HEPA al interior y expulsa el 30% al exterior. Velocidad de entrada de aire mínima: 0.5 m/s. Filtros HEPA con eficiencia ≥99.97% para partículas de 0.3 µm. Iluminación fluorescente y UV germicida. Certificación NSF/ANSI 49 o EN 12469. Parámetros de control: velocidad de flujo, integridad de filtros HEPA, presión diferencial." },
+  "COBAS U601": { "marca": "Roche Diagnostics", "tipo": "Analizador de orina - tiras reactivas", "descripcionBreve": "Analizador automatizado de tiras de orina. Determinación cualitativa/semicuantitativa de 10 parámetros urinarios.", "detalles": "El cobas u 601 es un sistema totalmente automatizado de análisis de orina por tiras reactivas. Combina las tiras Combur-Test con fotometría de nueva generación y captura imágenes de alta resolución de las almohadillas. Parámetros: pH, leucocitos, nitrito, proteínas, glucosa, cuerpos cetónicos, urobilinógeno, bilirrubina, eritrocitos, densidad específica, color y turbidez. Diseñado para laboratorio clínico. Opera junto al cobas u 701 en la línea cobas 4800." },
+  "COBAS U701": { "marca": "Roche Diagnostics", "tipo": "Analizador de microscopía urinaria", "descripcionBreve": "Microscopio digital automatizado para sedimento urinario. Algoritmo de red neuronal, 116 muestras/hora.", "detalles": "El cobas u 701 utiliza un microscopio digital para capturar imágenes HPF idénticas a las de microscopía manual y analiza partículas con red neuronal. Parámetros cuantitativos: eritrocitos y leucocitos. Semicuantitativos: células epiteliales, bacterias, cilindros hialinos. Cualitativos: cilindros patológicos, cristales, levaduras, moco, espermatozoides. Capacidad: 116 muestras/hora. Integrado con cobas u 601." },
+  "COBAS Z480": { "marca": "Roche Diagnostics", "tipo": "Analizador PCR en tiempo real", "descripcionBreve": "Sistema de PCR en tiempo real en placa. Amplificación y detección de ácidos nucleicos para diagnóstico IVD. Parte del sistema cobas 4800.", "detalles": "El cobas z 480 es un sistema automatizado basado en placas para amplificación y detección de ácidos nucleicos mediante PCR en tiempo real. Componente del sistema cobas 4800. Diseñado para diagnóstico in vitro (IVD) de muestras humanas. Aplicaciones: detección de VIH, HPV, hepatitis B y C, Chlamydia/Gonorrhoeae, marcadores oncológicos (KRAS, BRAF, EGFR, PIK3CA). Sistema operativo: Windows 10. Proporciona resultados cualitativos y cuantitativos según el ensayo utilizado." },
+  "DCA-300 RVT": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "DML 3000": { "marca": "QIAGEN (Digene)", "tipo": "Luminómetro de microplacas", "descripcionBreve": "Luminómetro para placas de 96 pocillos. Mide luminiscencia tipo glow. Para ensayos Hybrid Capture 2 de detección de ADN de HPV.", "detalles": "El DML 3000 (Digene Microplate Luminometer) es un luminómetro de microplacas diseñado para ensayos Hybrid Capture 2 de QIAGEN. Mide luminiscencia tipo glow en placas de 96 pocillos. Principal aplicación: detección de ADN de HPV de alto riesgo, Chlamydia trachomatis y Neisseria gonorrhoeae. Aprobado FDA (PMA P890064). Incluye software HC2 para control de resultados y validación de ensayos." },
+  "ECLIPSE EI": { "marca": "Nikon", "tipo": "Microscopio óptico educativo/rutina", "descripcionBreve": "Microscopio óptico para enseñanza y rutina clínica. Campo claro, 4 objetivos, platina mecánica 76×30 mm.", "detalles": "El Nikon ECLIPSE Ei es un microscopio óptico compacto para enseñanza y laboratorio clínico. Tubo binocular EC-T-TB inclinado a 30°, distancia pupilar 50-75 mm, altura de punto ocular ajustable. Revólver cuádruple integrado. Platina mecánica 76 mm (X) × 30 mm (Y) con vernier. Objetivos CFI BE2 Plan Acromático: 4x (NA 0.1), 10x (NA 0.25), 40x (NA 0.65). Iluminación LED integrada. Compatible con cámara Digital Sight 1000." },
+  "G26": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "LC-5": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "M-23": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "MAGNA PURE 24": { "marca": "Roche Diagnostics", "tipo": "Sistema de extracción de ácidos nucleicos", "descripcionBreve": "Extracción automatizada de ADN/ARN para hasta 24 muestras. Sistema IVD walkaway con partículas magnéticas.", "detalles": "El MagNA Pure 24 es un sistema totalmente automatizado de purificación de ácidos nucleicos IVD. Procesa hasta 24 muestras por corrida con mínima intervención. Basado en partículas magnéticas. Muestras compatibles: sangre entera hasta 1000 µL, plasma hasta 4000 µL, tejido fresco hasta 5 mg, tejido FFPE hasta 6 mm³, células cultivadas hasta 1×10⁶. Incluye software integrado para protocolos y trazabilidad." },
+  "MASSON": { "marca": "Técnica histológica estándar", "tipo": "Tinción histoquímica", "descripcionBreve": "Tinción tricrómica de Masson. Diferencia colágeno (azul/verde), músculo (rojo) y núcleos (negro) en tejidos.", "detalles": "La tinción tricrómica de Masson es un método histológico estándar para diferenciar componentes del tejido conectivo. Tiñe el colágeno en azul o verde, el músculo en rojo y los núcleos en negro. Ampliamente usada en patología para diagnóstico de fibrosis hepática, renal, cardíaca y pulmonar. Los equipos asociados son procesadores de tejidos, micrótomos y estaciones de tinción automatizada (Leica, Sakura, Thermo Fisher)." },
+  "MEDICA PRO 120": { "marca": "ELGA LabWater (Veolia)", "tipo": "Sistema de purificación de agua", "descripcionBreve": "Sistema de agua ultrapura CLRW para laboratorio clínico. 120 L/hora, caudal 4 L/min, reservorio 50 L.", "detalles": "El ELGA MEDICA Pro 120 produce agua CLRW (Clinical Laboratory Reagent Water) según normas CLSI. Producción: 120 L/hora. Caudal: hasta 4 L/min. Reservorio interno de 50 litros. Sistema compacto integrado con todos los componentes de purificación. Variantes: R (resina de intercambio iónico) y EDI (electrodesionización Pulse Technology). Humedad relativa máxima: 80% hasta 31°C." },
+  "M-PLATE": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "MULTI-BIOK": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "PATHFINDER 9000 PLUS": { "marca": "Brooks Automation", "tipo": "Sistema de automatización preanalítica", "descripcionBreve": "Estación robótica para distribución de muestras en laboratorio. Automatiza recepción, seguimiento por código de barras, subdivisión y archivo.", "detalles": "El PathFinder 9000 Plus gestiona la distribución de tubos de sangre, suero u orina en laboratorio de patología clínica. Automatiza recepción, seguimiento, alícuotas y archivo. Incluye módulos decapper, clasificador y almacenamiento. Compatible con LIS y múltiples analizadores en línea. Reduce el tiempo de respuesta (TAT) y errores de manipulación." },
+  "PRIMO STAR": { "marca": "Carl Zeiss", "tipo": "Microscopio óptico de campo claro", "descripcionBreve": "Microscopio compacto para diagnóstico clínico y docencia. Resolución hasta 0.2 µm. Iluminación Köhler fija.", "detalles": "El ZEISS Primo Star resuelve estructuras de 0.2 a 5 µm, permitiendo observar Mycobacterium tuberculosis (estándar oro para baciloscopia con Ziehl-Neelsen). Iluminación LED de larga duración con Köhler fija. Materiales sólidos y estables mecánicamente. Versión iLED para aplicaciones especiales. Listo para uso inmediato al enchufar sin ajuste de Köhler." },
+  "PS360-R1": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "SK-O330 PRO": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "SMART 32": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
+  "STA-RMAX2": { "marca": "Diagnostica Stago", "tipo": "Analizador de coagulación", "descripcionBreve": "Analizador de coagulación de alta producción. 250 pruebas/hora, 215 muestras. STAT y acceso aleatorio.", "detalles": "El Stago STA R Max2 realiza hasta 250 pruebas por hora con capacidad de 215 muestras, la mayor del sector. Trabaja con plasma humano. Incluye STAT real, acceso aleatorio y manejo de tubos con tapa. Compatible con TLA (automatización total de laboratorio). Detecta trastornos hemostáticos y monitoriza anticoagulantes. Control preanalítico: detecta muestras hemolíticas, lipémicas e ictéricas." }
+};
+
+    async function cargarCatalogo() {
+        // Catálogo ya embebido, nada que cargar
+    }
+
+    function getFichaModelo(modelo) {
+        if (!modelo) return null;
+        const key = String(modelo).trim().toUpperCase();
+        // Búsqueda exacta
+        for (const k of Object.keys(catalogoModelos)) {
+            if (k.toUpperCase() === key) return catalogoModelos[k];
+        }
+        // Búsqueda parcial
+        for (const k of Object.keys(catalogoModelos)) {
+            if (key.includes(k.toUpperCase()) || k.toUpperCase().includes(key)) return catalogoModelos[k];
+        }
+        return null;
+    }
+
+    // ===== Modal detalles =====
+    function abrirDetalles(eq) {
+        const ficha = getFichaModelo(eq.datosExtra?.Modelo || '');
+        const modal = document.getElementById('modalDetalles');
+
+        if (ficha) {
+            document.getElementById('detMarca').textContent = ficha.marca;
+            document.getElementById('detTipo').textContent = ficha.tipo;
+            document.getElementById('detModelo').textContent = eq.datosExtra?.Modelo || eq.nombre || 'Sin modelo';
+            document.getElementById('detEquipoNombre').textContent = eq.nombre !== (eq.datosExtra?.Modelo || '') ? '📦 ' + eq.nombre : '';
+            document.getElementById('detDescBreve').textContent = ficha.descripcionBreve;
+            document.getElementById('detDetalles').textContent = ficha.detalles;
+        } else {
+            document.getElementById('detMarca').textContent = 'Sin información';
+            document.getElementById('detTipo').textContent = '';
+            document.getElementById('detModelo').textContent = eq.datosExtra?.Modelo || eq.nombre || 'Sin modelo';
+            document.getElementById('detEquipoNombre').textContent = '';
+            document.getElementById('detDescBreve').innerHTML = '<div class="det-sin-info">⚠️ No hay ficha técnica disponible para este modelo en el catálogo.</div>';
+            document.getElementById('detDetalles').textContent = '';
+        }
+
+        modal.classList.remove('hidden');
+    }
+
+    document.getElementById('cerrarDetalles').addEventListener('click', () => {
+        document.getElementById('modalDetalles').classList.add('hidden');
+    });
+    document.getElementById('modalDetalles').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('modalDetalles')) {
+            document.getElementById('modalDetalles').classList.add('hidden');
+        }
+    });
+
     // ===== Mapa de imágenes desde carpeta local =====
     const imagenesMapa = new Map();
     let carpetaSeleccionada = false;
@@ -823,6 +1053,8 @@
             card.className = 'card-equipo';
 
             const tieneImagen = !!eq.imagenUrl;
+            const modelo = eq.datosExtra?.Modelo || '';
+            const ficha = getFichaModelo(modelo);
 
             // Construir detalles extra
             let extraHtml = '';
@@ -831,6 +1063,18 @@
                 extraHtml = '<div class="detalle-extra">' +
                     extraEntries.map(([k, v]) => `<span style="color:#888">${k}:</span> <span style="color:#ccc">${v}</span>`).join(' | ') +
                     '</div>';
+            }
+
+            // Descripción breve del modelo
+            let descBreveHtml = '';
+            if (ficha) {
+                descBreveHtml = `
+                    <div class="card-desc-breve">
+                        <span class="marca-tag">${ficha.marca}</span>
+                        <div>${ficha.descripcionBreve}</div>
+                    </div>`;
+            } else if (modelo) {
+                descBreveHtml = `<div class="card-desc-breve" style="color:#666; font-style:italic;">Sin ficha técnica en catálogo</div>`;
             }
 
             card.innerHTML = `
@@ -848,12 +1092,24 @@
                     ${eq.fecha ? `<div class="detalle"><span class="icono">📅</span>${formatearFecha(eq.fecha)}</div>` : ''}
                     ${String(eq.verificado).includes('✅') ? `<div class="badge-verificado">✅ Verificado</div>` : ''}
                     ${extraHtml}
+                    ${descBreveHtml}
+                    ${modelo ? `<button class="btn-detalles" data-idx="${eq.index}">🔬 Ver detalles técnicos</button>` : ''}
                 </div>
             `;
 
-            card.addEventListener('click', () => {
+            // Click en imagen
+            card.querySelector('.img-wrapper')?.addEventListener('click', () => {
                 if (tieneImagen) abrirImagen(eq);
             });
+
+            // Click en botón detalles
+            const btnDet = card.querySelector('.btn-detalles');
+            if (btnDet) {
+                btnDet.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    abrirDetalles(eq);
+                });
+            }
 
             grid.appendChild(card);
         });
@@ -908,6 +1164,7 @@
 
     // ===== Inicializar =====
     async function iniciar() {
+        await cargarCatalogo();
         const ok = await cargarDatosGuardados();
         if (!ok) {
             document.getElementById('estado').textContent = 'No hay equipos cargados. Carga el Excel desde index.html o usa el botón 📂.';
