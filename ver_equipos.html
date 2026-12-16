@@ -635,6 +635,8 @@
 
 <script>
     // ===== Catálogo de modelos (embebido para compatibilidad con file://) =====
+    // La función getFichaModelo busca por clave exacta y también extrae marca/modelo
+    // de entradas con formato "Marca: X | Modelo: Y" o "Marca:tXtModelo:tY"
     const catalogoModelos = {
   "5424": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Equipo de laboratorio sin ficha técnica disponible en catálogo.", "detalles": "No se encontró información técnica pública para este número de modelo. Consulte al fabricante o proveedor." },
   "ARCHITECT C16000": { "marca": "Abbott Diagnostics", "tipo": "Analizador de química clínica", "descripcionBreve": "Analizador bioquímico de alta producción, hasta 1800 pruebas/hora. Fotometría, potenciometría y turbidimetría.", "detalles": "El Abbott ARCHITECT c16000 es un analizador de química clínica de alta producción diseñado para laboratorios de gran volumen. Realiza hasta 1800 pruebas por hora mediante tecnología fotométrica, potenciométrica y turbidimétrica. Capacidad de carga: 215 muestras y hasta 130 reactivos refrigerados. Comparte portamuestras universal y cartuchos de reactivos con toda la familia ARCHITECT. Incluye tecnología SmartWash para reducir interferencias. Analiza suero, plasma y orina. Parámetros: glucosa, creatinina, urea, proteínas, enzimas cardíacas, electrolitos, lípidos, entre otros." },
@@ -661,43 +663,153 @@
   "PS360-R1": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
   "SK-O330 PRO": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
   "SMART 32": { "marca": "Desconocida", "tipo": "Equipo de laboratorio", "descripcionBreve": "Sin ficha técnica en catálogo.", "detalles": "No se encontró información técnica pública para este modelo. Consulte al fabricante o proveedor." },
-  "STA-RMAX2": { "marca": "Diagnostica Stago", "tipo": "Analizador de coagulación", "descripcionBreve": "Analizador de coagulación de alta producción. 250 pruebas/hora, 215 muestras. STAT y acceso aleatorio.", "detalles": "El Stago STA R Max2 realiza hasta 250 pruebas por hora con capacidad de 215 muestras, la mayor del sector. Trabaja con plasma humano. Incluye STAT real, acceso aleatorio y manejo de tubos con tapa. Compatible con TLA (automatización total de laboratorio). Detecta trastornos hemostáticos y monitoriza anticoagulantes. Control preanalítico: detecta muestras hemolíticas, lipémicas e ictéricas." }
+  "STA-RMAX2": { "marca": "Diagnostica Stago", "tipo": "Analizador de coagulación", "descripcionBreve": "Analizador de coagulación de alta producción. 250 pruebas/hora, 215 muestras. STAT y acceso aleatorio.", "detalles": "El Stago STA R Max2 realiza hasta 250 pruebas por hora con capacidad de 215 muestras, la mayor del sector. Trabaja con plasma humano. Incluye STAT real, acceso aleatorio y manejo de tubos con tapa. Compatible con TLA (automatización total de laboratorio). Detecta trastornos hemostáticos y monitoriza anticoagulantes. Control preanalítico: detecta muestras hemolíticas, lipémicas e ictéricas." },
+
+  "BIOMÉRIEUX VIDAS 3": { "marca": "bioMérieux", "tipo": "Analizador de inmunoensayo ELFA", "descripcionBreve": "Analizador compacto de inmunoensayo por fluorescencia (ELFA). 36 pruebas/hora, 4 secciones independientes, 27 posiciones de muestra.", "detalles": "El bioMérieux VIDAS 3 es un sistema automatizado de inmunoensayo de sobremesa basado en tecnología ELFA (enzyme-linked fluorescent assay). Realiza hasta 36 pruebas por hora con 4 secciones independientes de 3 posiciones cada una para acceso aleatorio continuo. Capacidad: hasta 27 muestras, controles y diluyentes en unidad termorregulada. Incluye pipeteo automático, calibración y dilución a bordo, almacenamiento de 96 tips desechables y 32 copas de dilución. Pantalla táctil. Conectividad bidireccional con LIS. Dimensiones: 61×75×64 cm. Menú: más de 100 parámetros en formato test individual listo para usar (sepsis, troponinas, hormonas tiroideas, fertilidad, entre otros)." },
+  "VIDAS 3": { "marca": "bioMérieux", "tipo": "Analizador de inmunoensayo ELFA", "descripcionBreve": "Analizador compacto de inmunoensayo por fluorescencia (ELFA). 36 pruebas/hora, 4 secciones independientes, 27 posiciones de muestra.", "detalles": "El bioMérieux VIDAS 3 es un sistema automatizado de inmunoensayo de sobremesa basado en tecnología ELFA (enzyme-linked fluorescent assay). Realiza hasta 36 pruebas por hora con 4 secciones independientes de 3 posiciones cada una para acceso aleatorio continuo. Capacidad: hasta 27 muestras, controles y diluyentes en unidad termorregulada. Incluye pipeteo automático, calibración y dilución a bordo, almacenamiento de 96 tips desechables y 32 copas de dilución. Pantalla táctil. Conectividad bidireccional con LIS. Menú: más de 100 parámetros (sepsis, troponinas, hormonas tiroideas, fertilidad, entre otros)." },
+
+  "MINDRAY BC-6800 PLUS": { "marca": "Mindray", "tipo": "Analizador hematológico de 5 diferenciales", "descripcionBreve": "Analizador hematológico de alto rendimiento. 200 pruebas/hora, 100 muestras, diferencial de 5 partes con tecnología SF Cube.", "detalles": "El Mindray BC-6800 Plus es un analizador hematológico de sobremesa con diferencial de 5 partes basado en la plataforma tecnológica SF Cube. Realiza hasta 200 pruebas por hora, la mayor velocidad de la industria para un analizador de sobremesa. Capacidad de carga: 100 muestras a la vez. Parámetros: WBC, Lym%, Mon%, Neu%, Bas%, Eos%, IMG%, Lym#, Mon#, Neu#, Eos#, Bas#, IMG#, RBC, HGB, HCT, MCV, MCH, MCHC, RDW-CV, RDW-SD, NRBC#, NRBC%, PLT, MPV, PDW, PCT y reticulocitos. Incluye detección de células anómalas con mensajes de aviso anticipados." },
+  "BC-6800 PLUS": { "marca": "Mindray", "tipo": "Analizador hematológico de 5 diferenciales", "descripcionBreve": "Analizador hematológico 200 pruebas/hora, 100 muestras, diferencial de 5 partes con tecnología SF Cube.", "detalles": "El Mindray BC-6800 Plus es un analizador hematológico de sobremesa con diferencial de 5 partes basado en la plataforma SF Cube. Realiza hasta 200 pruebas por hora. Capacidad: 100 muestras. Parámetros: WBC, 5-part diff, NRBC, reticulocitos, plaquetas fluorescentes, entre otros. Detecta células anómalas con avisos anticipados." },
+
+  "MINDRAY CAL 6000": { "marca": "Mindray", "tipo": "Línea de análisis celular", "descripcionBreve": "Línea de análisis celular integrada. Hasta 220 pruebas/hora y 120 portaobjetos/hora. Combina analizadores hematológicos y preparador/teñidor de frotis.", "detalles": "El Mindray CAL 6000 es una línea de análisis celular de sobremesa que integra 1-2 unidades de analizadores hematológicos BC-6000 o BC-6200 con una unidad del preparador/teñidor de frotis SC-120. Producción combinada: hasta 220 pruebas de hemograma por hora y 120 portaobjetos por hora. Incluye reruns y reflexes automáticos en muestras anómalas. Configuración flexible adaptable a distintos volúmenes de trabajo." },
+  "CAL 6000": { "marca": "Mindray", "tipo": "Línea de análisis celular", "descripcionBreve": "Línea de análisis celular integrada. Hasta 220 pruebas/hora y 120 portaobjetos/hora.", "detalles": "El Mindray CAL 6000 integra analizadores hematológicos BC-6000/BC-6200 con el preparador/teñidor SC-120. Producción: hasta 220 pruebas/hora y 120 frotis/hora. Reruns y reflexes automáticos." },
+
+  "MINDRAY SC-120": { "marca": "Mindray", "tipo": "Preparador y teñidor de frotis sanguíneos", "descripcionBreve": "Preparador y teñidor automático de portaobjetos. Mínimo 40 µL de sangre. Capacidad de 180 portaobjetos a la vez.", "detalles": "El Mindray SC-120 es un preparador y teñidor automático de frotis sanguíneos. Funciona como equipo independiente o integrado en la línea CAL 6000/CAL 8000. El cassete de portaobjetos se inserta frontalmente y se transporta automáticamente. Posición STAT para preparación rápida con tan solo 40 µL de sangre (el menor requerimiento de la industria hematológica). Capacidad: hasta 180 portaobjetos cargados a la vez. Proporciona frotis de alta calidad y tinción homogénea." },
+  "SC-120": { "marca": "Mindray", "tipo": "Preparador y teñidor de frotis sanguíneos", "descripcionBreve": "Preparador y teñidor automático de portaobjetos. Mínimo 40 µL de sangre, 180 portaobjetos simultáneos.", "detalles": "El Mindray SC-120 prepara y tiñe frotis sanguíneos automáticamente. Volumen mínimo: 40 µL (menor de la industria). Carga hasta 180 portaobjetos simultáneamente. Integrable con la línea CAL 6000/CAL 8000 de Mindray." },
+
+  "STAGO SATR MAX 3": { "marca": "Diagnostica Stago", "tipo": "Analizador de coagulación", "descripcionBreve": "Analizador de coagulación de nueva generación. 215 muestras, 70 posiciones de reactivos. STAT real y control de integridad de muestra.", "detalles": "El Stago STA R Max3 es el analizador de coagulación más reciente de la generación Max. Capacidad: 215 posiciones de muestra y 70 posiciones de reactivos. Incluye módulo EPC para control de integridad de muestra: verifica volumen de llenado en todo tipo de tubos, detecta muestras hemolíticas, ictéricas y lipémicas sin volumen adicional de plasma ni impacto en la producción. Funciona en modo independiente o integrado en sistemas TLA. Aprobado FDA (K212183)." },
+  "STA R MAX 3": { "marca": "Diagnostica Stago", "tipo": "Analizador de coagulación", "descripcionBreve": "Analizador de coagulación. 215 muestras, 70 posiciones de reactivos, control de integridad EPC.", "detalles": "El Stago STA R Max3 tiene 215 posiciones de muestra y 70 de reactivos. Módulo EPC detecta muestras hemolíticas, ictéricas y lipémicas. Funciona standalone o en TLA. Aprobado FDA." },
+
+  "ROCHE DIAGNOSTICS COBAS® E 6000": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Analizador de inmunoensayo por electroquimioluminiscencia (ECLIA). Alta producción para laboratorios de gran volumen. Parte del sistema cobas 6000.", "detalles": "El cobas e 6000 es el módulo de inmunoensayo de alta producción del sistema cobas 6000 de Roche. Utiliza tecnología de electroquimioluminiscencia (ECLIA/Elecsys) para determinaciones cuantitativas y cualitativas in vitro. Las muestras son transportadas al módulo por la unidad central del cobas 6000. Parámetros: marcadores cardíacos (troponina, BNP, NT-proBNP), hormonas tiroideas, fertilidad, oncología (AFP, PSA, CEA), enfermedades infecciosas (hepatitis B/C, VIH), autoinmunidad, anemia y más." },
+  "COBAS E 6000": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo ECLIA de alta producción. Parte del sistema cobas 6000.", "detalles": "El cobas e 6000 utiliza tecnología Elecsys (ECLIA) para determinaciones IVD cuantitativas y cualitativas. Compatible con el sistema cobas 6000. Parámetros: marcadores cardíacos, hormonas tiroideas, fertilidad, oncología, enfermedades infecciosas, autoinmunidad, anemia." },
+
+  "ROCHE DIAGNOSTICS COBAS® E 601": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo por electroquimioluminiscencia (ECLIA). Totalmente automatizado, parte del sistema cobas 6000.", "detalles": "El cobas e 601 es un módulo de análisis de inmunoensayo totalmente automatizado del sistema cobas 6000. Utiliza tecnología Elecsys (electroquimioluminiscencia, ECLIA) para determinaciones cuantitativas y cualitativas in vitro. Integrado con la unidad central cobas 6000 que transporta las muestras. Amplio menú de ensayos: marcadores cardíacos (troponina T, NT-proBNP), hormonas tiroideas (TSH, T3, T4), fertilidad (FSH, LH, estradiol, progesterona), oncología (AFP, PSA, CA125, CEA), enfermedades infecciosas (hepatitis B/C, VIH), vitaminas y más." },
+  "COBAS E 601": { "marca": "Roche Diagnostics", "tipo": "Analizador de inmunoensayo ECLIA", "descripcionBreve": "Módulo de inmunoensayo ECLIA totalmente automatizado. Parte del sistema cobas 6000.", "detalles": "El cobas e 601 utiliza tecnología Elecsys (ECLIA) integrado en el sistema cobas 6000. Amplio menú: marcadores cardíacos, hormonas, oncología, enfermedades infecciosas, vitaminas." },
+
+  "WERFEN BIO-FLASH": { "marca": "Werfen (Inova Diagnostics)", "tipo": "Analizador de quimioluminiscencia para autoinmunidad", "descripcionBreve": "Analizador compacto de quimioluminiscencia (CIA) para autoinmunidad. Acceso aleatorio, hasta 450 resultados por turno. Elimina el procesamiento por lotes.", "detalles": "El Werfen BIO-FLASH es un analizador de quimioluminiscencia (CIA) totalmente automatizado y de acceso aleatorio diseñado específicamente para laboratorios de autoinmunidad. Genera hasta 450 resultados por turno de trabajo. Curvas de calibración estables que hacen eficientes incluso los ensayos más especializados. Compacto: libera espacio en el laboratorio logrando excelente producción. Elimina el procesamiento por lotes típico de técnicas enzimáticas. Menú: anticuerpos antinucleares (ANA), ANCA (PR3, MPO), anti-dsDNA, antifosfolípidos, enfermedad celíaca, artritis reumatoide, entre otros." },
+  "BIO-FLASH": { "marca": "Werfen (Inova Diagnostics)", "tipo": "Analizador de quimioluminiscencia para autoinmunidad", "descripcionBreve": "Analizador CIA de acceso aleatorio para autoinmunidad. Hasta 450 resultados/turno. Sin procesamiento por lotes.", "detalles": "El BIO-FLASH de Werfen es un analizador CIA totalmente automatizado para autoinmunidad. Genera hasta 450 resultados/turno. Curvas de calibración estables, compacto y de fácil uso. Menú amplio: ANA, ANCA, anti-dsDNA, antifosfolípidos, entre otros." },
+
+  "SNIBE DIAGNOSTIC MAGLUMI® X6": { "marca": "Snibe Diagnostic", "tipo": "Analizador de quimioluminiscencia (CLIA)", "descripcionBreve": "Analizador CLIA de media/alta producción. 450 pruebas/hora, 112-412 muestras a bordo, 211 parámetros disponibles.", "detalles": "El Snibe MAGLUMI X6 es un analizador de inmunoensayo por quimioluminiscencia (CLIA) con tecnología X-TECH. Producción: 450 pruebas/hora. Capacidad: 112 muestras ampliable a 412, 30 posiciones de reactivos con refrigeración 24h. Hasta 2000 pruebas walkaway y carga de hasta 2002 cubetas a la vez. Volumen de pipeteo: 10-280 µL. Incubación a 37°C de 243 cubetas simultáneamente con calentamiento por 5 lados. Tips desechables filtrados para evitar contaminación cruzada. Compatible con 211 parámetros del menú MAGLUMI. Integrable en automatización total (TLA)." },
+  "MAGLUMI® X6": { "marca": "Snibe Diagnostic", "tipo": "Analizador de quimioluminiscencia (CLIA)", "descripcionBreve": "Analizador CLIA. 450 pruebas/hora, 112-412 muestras, 211 parámetros. Tecnología X-TECH.", "detalles": "El MAGLUMI X6 es un analizador CLIA con tecnología X-TECH. 450 pruebas/hora, hasta 412 muestras a bordo, 30 posiciones de reactivos refrigerados, 211 parámetros. Tips desechables sin contaminación cruzada. Compatible con TLA." },
+
+  "HAMILTON MICROLAB® STARLET IVD": { "marca": "Hamilton Company", "tipo": "Estación de trabajo de pipeteo automatizado", "descripcionBreve": "Robot de pipeteo automatizado para diagnóstico IVD. Plataforma modular para preparación de muestras y pipeteo de precisión.", "detalles": "El Hamilton MICROLAB STARlet IVD es una estación de trabajo de pipeteo automatizado diseñada para aplicaciones de diagnóstico in vitro. Plataforma modular y flexible que automatiza la preparación de muestras, diluciones, distribución de reactivos y llenado de placas. Volúmenes de pipeteo: desde 0.5 µL. Incluye detección de nivel de líquido y presión para pipeteo sin errores. Compatible con tubos primarios, placas de 96/384 pocillos y racks estándar. Integrable con sistemas LIS y de automatización de laboratorio." },
+  "MICROLAB® STARLET IVD": { "marca": "Hamilton Company", "tipo": "Robot de pipeteo IVD", "descripcionBreve": "Robot de pipeteo modular para IVD. Automatiza preparación de muestras, diluciones y distribución de reactivos.", "detalles": "El MICROLAB STARlet IVD automatiza pipeteo desde 0.5 µL, con detección de nivel y presión. Compatible con tubos primarios, placas 96/384 y racks estándar. Integrable en LIS y TLA." },
+
+  "PERKINELMER TRINEST™ (1296-0050)": { "marca": "PerkinElmer (Revvity)", "tipo": "Incubador/agitador para microplacas", "descripcionBreve": "Incubador-agitador para microplacas de 96 pocillos. Control preciso de temperatura y agitación para ensayos de radioinmunoensayo y otros.", "detalles": "El PerkinElmer TriNEST (modelo 1296-0050) es un incubador-agitador diseñado para microplacas de 96 pocillos, utilizado principalmente con sistemas VICTOR y WALLAC para ensayos de radioinmunoensayo (RIA) y fluorescencia. Control preciso de temperatura. Agitación orbital para homogeneización de reactivos. Compatible con la plataforma de detección DELFIA y otros ensayos de microplaca de PerkinElmer/Revvity." },
+  "TRINEST™ (1296-0050)": { "marca": "PerkinElmer (Revvity)", "tipo": "Incubador/agitador de microplacas", "descripcionBreve": "Incubador-agitador para microplacas 96 pocillos. Para ensayos RIA, DELFIA y fluorescencia.", "detalles": "El PerkinElmer TriNEST incuba y agita microplacas de 96 pocillos. Control preciso de temperatura y agitación orbital. Compatible con sistemas VICTOR/WALLAC y plataforma DELFIA." },
+
+  "THE BINDING SITE OPTILITE®": { "marca": "The Binding Site (Thermo Fisher Scientific)", "tipo": "Analizador nefelométrico turbidimétrico", "descripcionBreve": "Analizador compacto por turbidimetría. Cuantificación de proteínas específicas en suero, orina y LCR.", "detalles": "El Optilite de The Binding Site es un analizador de turbidimetría compacto diseñado para la cuantificación de proteínas específicas. Parámetros principales: inmunoglobulinas (IgG, IgA, IgM, IgE), cadenas ligeras libres en suero (Freelite), cadenas ligeras en orina (Bence Jones), complemento (C3, C4), proteína C reactiva (CRP), antitripsina alfa-1, haptoglobina, transferrina, entre otras. Muestras: suero, plasma, orina y líquido cefalorraquídeo (LCR). Especialmente usado en diagnóstico de discrasias de células plasmáticas (mieloma múltiple)." },
+  "OPTILITE®": { "marca": "The Binding Site (Thermo Fisher Scientific)", "tipo": "Analizador turbidimétrico de proteínas", "descripcionBreve": "Analizador turbidimétrico compacto. Cuantifica inmunoglobulinas, cadenas ligeras libres, CRP y otras proteínas en suero/orina/LCR.", "detalles": "El Optilite cuantifica proteínas específicas por turbidimetría. Parámetros: IgG, IgA, IgM, IgE, Freelite (cadenas ligeras libres), Bence Jones, C3, C4, CRP, haptoglobina, transferrina. Muestras: suero, plasma, orina, LCR. Usado en diagnóstico de mieloma múltiple." },
+
+  "WERFEN (INOVA DIAGNOSTICS) NOVA VIEW": { "marca": "Werfen (Inova Diagnostics)", "tipo": "Sistema de inmunofluorescencia automatizado", "descripcionBreve": "Sistema automatizado de inmunofluorescencia indirecta (IFI). Captura y análisis digital de patrones ANA en células HEp-2.", "detalles": "El NOVA View de Werfen (Inova Diagnostics) es un sistema automatizado para inmunofluorescencia indirecta (IFI) en células HEp-2. Captura imágenes digitales de alta resolución de los patrones de tinción de anticuerpos antinucleares (ANA). El software analiza automáticamente los patrones (nuclear, citoplasmático, mitótico) y clasifica los resultados. Elimina la subjetividad del análisis manual por microscopía de fluorescencia. Integrable con LIS para trazabilidad completa." },
+  "NOVA VIEW": { "marca": "Werfen (Inova Diagnostics)", "tipo": "Sistema de IFI automatizado", "descripcionBreve": "Sistema automatizado de inmunofluorescencia (IFI) para ANA en células HEp-2. Análisis digital de patrones.", "detalles": "El NOVA View automatiza la IFI en células HEp-2 para detección de ANA. Captura imágenes digitales y clasifica patrones automáticamente. Elimina subjetividad del análisis manual. Integrable con LIS." },
+
+  "ALTONA DIAGNOSTIC ALTOSTAR® AUTOMATION SYSTEM AM16": { "marca": "altona Diagnostics", "tipo": "Sistema de automatización para PCR molecular", "descripcionBreve": "Sistema de automatización para diagnóstico molecular. Extracción de ácidos nucleicos y preparación de ensayos PCR en un solo sistema cerrado.", "detalles": "El AltoStar Automation System AM16 de altona Diagnostics es una plataforma de diagnóstico molecular totalmente automatizada y cerrada. Integra en un único instrumento la extracción de ácidos nucleicos y la preparación de la mezcla de reacción para PCR en tiempo real. Capacidad de 16 muestras por corrida. Compatible con el termociclador CFX96 de Bio-Rad para la detección. Detecta virus (HIV, HBV, HCV, CMV, EBV, Parvovirus B19), entre otros patógenos. Sistema IVD certificado CE." },
+  "ALTOSTAR® AUTOMATION SYSTEM AM16": { "marca": "altona Diagnostics", "tipo": "Sistema de automatización molecular PCR", "descripcionBreve": "Automatización cerrada para PCR: extracción + preparación de reacción. 16 muestras/corrida. IVD certificado CE.", "detalles": "El AM16 integra extracción de ácidos nucleicos y preparación de PCR en un sistema cerrado. 16 muestras/corrida. Compatible con CFX96 Bio-Rad. Detecta HIV, HBV, HCV, CMV, EBV, Parvovirus B19 y otros. Certificado IVD CE." },
+
+  "BIO-RAD C1000™ THERMAL CYCLER CFX96 DEEP WELL™": { "marca": "Bio-Rad", "tipo": "Termociclador PCR en tiempo real", "descripcionBreve": "Termociclador de PCR en tiempo real con módulo de detección CFX96 Deep Well. 96 pocillos, 6 canales de fluorescencia.", "detalles": "El Bio-Rad C1000 Thermal Cycler con módulo CFX96 Deep Well Real-Time System es un termociclador de PCR en tiempo real de 96 pocillos. El módulo CFX96 incluye 6 canales de detección de fluorescencia independientes (FAM, HEX/VIC, Texas Red, Cy5, Quasar 705, ROX). Gradiente de temperatura en bloque. Compatible con el sistema AltoStar AM16 de altona Diagnostics para ensayos de diagnóstico molecular IVD. Software CFX Manager para análisis de datos, cuantificación absoluta y relativa, genotipado y análisis de curvas de fusión (HRM)." },
+  "C1000™ THERMAL CYCLER CFX96": { "marca": "Bio-Rad", "tipo": "Termociclador PCR en tiempo real", "descripcionBreve": "Termociclador PCR en tiempo real, 96 pocillos, 6 canales de fluorescencia. Compatible con AltoStar AM16.", "detalles": "El C1000 con módulo CFX96 tiene 96 pocillos y 6 canales de fluorescencia (FAM, HEX, Texas Red, Cy5, Quasar 705, ROX). Compatible con AltoStar AM16 para diagnóstico IVD. Software CFX Manager para cuantificación, genotipado y HRM." },
+
+  "DLAB SCIENTIFIC MX-S": { "marca": "DLAB Scientific", "tipo": "Vórtex mezclador", "descripcionBreve": "Mezclador vórtex para laboratorio. Agitación orbital de alta velocidad para tubos y microplacas.", "detalles": "El DLAB MX-S es un mezclador vórtex de laboratorio con agitación orbital. Diseñado para mezcla rápida y homogénea de muestras en tubos Eppendorf, tubos de ensayo y microplacas. Cabezal intercambiable para distintos formatos de recipientes. Control de velocidad variable. Uso en preparación de muestras, resuspensión de pellets y homogeneización de reactivos." },
+  "MX-S": { "marca": "DLAB Scientific", "tipo": "Vórtex mezclador", "descripcionBreve": "Vórtex mezclador de laboratorio. Agitación orbital variable para tubos y microplacas.", "detalles": "El DLAB MX-S es un vórtex de agitación orbital con cabezal intercambiable. Control de velocidad variable. Para mezcla de muestras, resuspensión y homogeneización de reactivos." },
+
+  "DCA-300 RVT": { "marca": "Presvac", "tipo": "Centrífuga macro digital refrigerada", "descripcionBreve": "Centrífuga macro digital refrigerada con rotor oscilante. Para bancos de sangre y laboratorio clínico.", "detalles": "El Presvac DCA-300 RVT es una centrífuga macro digital refrigerada con rotor oscilante (swing-out). Fabricante argentino especializado en equipos para bancos de sangre, servicios de medicina transfusional y laboratorios clínicos. Diseñada para centrifugación de bolsas de sangre, tubos de 15 mL y 50 mL. Uso principal: preparación de componentes sanguíneos (concentrado de glóbulos rojos, plasma fresco congelado, concentrado de plaquetas). Control digital de velocidad (rpm) y temperatura." },
+
+  "REVVITY DELFIA TRIO": { "marca": "Revvity (PerkinElmer)", "tipo": "Sistema de ensayo de fluorescencia en tiempo resuelto", "descripcionBreve": "Sistema DELFIA de fluorescencia en tiempo resuelto (TR-FIA). Para cribado neonatal y diagnóstico clínico.", "detalles": "El Revvity DELFIA Trio es un sistema de ensayo de fluorescencia en tiempo resuelto (Time-Resolved Fluoroimmunoassay, TR-FIA) basado en la tecnología DELFIA (Dissociation Enhanced Lanthanide Fluorescent Immunoassay). Utiliza quelatos de lantánidos (europio, samario, terbio) como trazadores de larga vida. Principal aplicación: cribado neonatal de enfermedades metabólicas y endocrinas (hipotiroidismo congénito, fenilcetonuria, hiperplasia suprarrenal congénita, entre otras). También para diagnóstico clínico en reproducción, oncología y enfermedades infecciosas." },
+  "DELFIA TRIO": { "marca": "Revvity (PerkinElmer)", "tipo": "Sistema TR-FIA para cribado neonatal", "descripcionBreve": "Sistema DELFIA de fluorescencia en tiempo resuelto. Para cribado neonatal y diagnóstico clínico.", "detalles": "El DELFIA Trio usa tecnología TR-FIA con quelatos de lantánidos. Principal aplicación: cribado neonatal (hipotiroidismo, fenilcetonuria, hiperplasia suprarrenal). También fertilidad, oncología e infecciosas." },
+
+  "PERKINELMER 1296-071": { "marca": "PerkinElmer (Revvity)", "tipo": "Lector/detector de microplacas", "descripcionBreve": "Lector de microplacas de la serie VICTOR/WALLAC de PerkinElmer. Para fluorescencia en tiempo resuelto, luminiscencia y absorbancia.", "detalles": "El PerkinElmer modelo 1296-071 corresponde a la serie VICTOR/WALLAC de lectores de microplacas. Estos sistemas son multipropósito para detección de fluorescencia en tiempo resuelto (TRF), luminiscencia, fluorescencia estándar y absorbancia en microplacas de 96 pocillos. Ampliamente usado con la plataforma DELFIA y ensayos de cribado neonatal. Incluye control de temperatura y agitación. Compatible con software WorkOut para gestión de datos y resultados." },
+
+  "TALTONA DIAGNOSTICS ALTOSTAR® AUTOMATION SYSTEM AM16": { "marca": "altona Diagnostics", "tipo": "Sistema de automatización molecular PCR", "descripcionBreve": "Automatización cerrada para PCR: extracción + preparación. 16 muestras/corrida. IVD certificado CE.", "detalles": "El AltoStar AM16 integra extracción de ácidos nucleicos y preparación de PCR en sistema cerrado. 16 muestras/corrida. Compatible con CFX96. Detecta HIV, HBV, HCV, CMV, EBV y otros. Certificado IVD CE." },
+
+  "LC 5 LUGUIMAC": { "marca": "Luguimac", "tipo": "Equipo de laboratorio", "descripcionBreve": "Equipo de laboratorio Luguimac modelo LC-5.", "detalles": "Equipo de laboratorio fabricado por Luguimac. No se encontró ficha técnica pública detallada. Consulte al proveedor Luguimac para especificaciones completas." },
+  "LC-5": { "marca": "Luguimac", "tipo": "Equipo de laboratorio", "descripcionBreve": "Equipo de laboratorio Luguimac modelo LC-5.", "detalles": "Equipo de laboratorio fabricado por Luguimac. Consulte al proveedor para especificaciones técnicas completas." }
 };
 
     async function cargarCatalogo() {
         // Catálogo ya embebido, nada que cargar
     }
 
-    function getFichaModelo(modelo) {
-        if (!modelo) return null;
-        const key = String(modelo).trim().toUpperCase();
-        // Búsqueda exacta
-        for (const k of Object.keys(catalogoModelos)) {
-            if (k.toUpperCase() === key) return catalogoModelos[k];
+    function parsearMarcaModelo(raw) {
+        if (!raw) return { marca: '', modelo: raw || '' };
+        // Formato: "Marca: X | Modelo: Y"
+        let m = raw.match(/Marca:\s*([^|]+)\|?\s*Modelo:\s*(.+)/i);
+        if (m) return { marca: m[1].trim(), modelo: m[2].trim() };
+        // Formato con tabulaciones: "Marca:tXtModelo:tY"
+        m = raw.match(/Marca:t(.+?)tModelo:t(.*)/i);
+        if (m) return { marca: m[1].trim(), modelo: m[2].trim() };
+        // Solo modelo
+        return { marca: '', modelo: raw.trim() };
+    }
+
+    function getFichaModelo(raw) {
+        if (!raw) return null;
+        const { marca, modelo } = parsearMarcaModelo(raw);
+
+        // Buscar por "MARCA MODELO" combinado primero
+        const combinado = (marca + ' ' + modelo).trim().toUpperCase().replace(/\s+/g, ' ');
+        const soloModelo = modelo.toUpperCase().replace(/\s+/g, ' ');
+
+        const claves = Object.keys(catalogoModelos);
+
+        // 1. Exacto por combinado
+        for (const k of claves) {
+            if (k.toUpperCase() === combinado) return catalogoModelos[k];
         }
-        // Búsqueda parcial
-        for (const k of Object.keys(catalogoModelos)) {
-            if (key.includes(k.toUpperCase()) || k.toUpperCase().includes(key)) return catalogoModelos[k];
+        // 2. Exacto por modelo solo
+        for (const k of claves) {
+            if (k.toUpperCase() === soloModelo) return catalogoModelos[k];
+        }
+        // 3. La clave contiene el modelo
+        for (const k of claves) {
+            if (k.toUpperCase().includes(soloModelo) && soloModelo.length > 3) return catalogoModelos[k];
+        }
+        // 4. El modelo contiene la clave
+        for (const k of claves) {
+            const ku = k.toUpperCase();
+            if (soloModelo.includes(ku) && ku.length > 3) return catalogoModelos[k];
+        }
+        // 5. Búsqueda en combinado parcial
+        for (const k of claves) {
+            const ku = k.toUpperCase();
+            if (combinado.includes(ku) && ku.length > 3) return catalogoModelos[k];
         }
         return null;
     }
 
+    // Obtener el texto de modelo limpio para mostrar en la tarjeta
+    function getModeloDisplay(raw) {
+        if (!raw) return '';
+        const { marca, modelo } = parsearMarcaModelo(raw);
+        if (marca && modelo) return modelo;
+        return raw.trim();
+    }
+
+    function getMarcaDisplay(raw) {
+        if (!raw) return '';
+        const { marca } = parsearMarcaModelo(raw);
+        return marca || '';
+    }
+
     // ===== Modal detalles =====
     function abrirDetalles(eq) {
-        const ficha = getFichaModelo(eq.datosExtra?.Modelo || '');
+        const raw = eq.datosExtra?.Modelo || '';
+        const ficha = getFichaModelo(raw);
+        const modeloDisplay = getModeloDisplay(raw);
+        const marcaDisplay = getMarcaDisplay(raw);
         const modal = document.getElementById('modalDetalles');
 
         if (ficha) {
-            document.getElementById('detMarca').textContent = ficha.marca;
+            document.getElementById('detMarca').textContent = marcaDisplay || ficha.marca;
             document.getElementById('detTipo').textContent = ficha.tipo;
-            document.getElementById('detModelo').textContent = eq.datosExtra?.Modelo || eq.nombre || 'Sin modelo';
-            document.getElementById('detEquipoNombre').textContent = eq.nombre !== (eq.datosExtra?.Modelo || '') ? '📦 ' + eq.nombre : '';
+            document.getElementById('detModelo').textContent = modeloDisplay || raw;
+            document.getElementById('detEquipoNombre').textContent = eq.nombre ? '📦 ' + eq.nombre : '';
             document.getElementById('detDescBreve').textContent = ficha.descripcionBreve;
             document.getElementById('detDetalles').textContent = ficha.detalles;
         } else {
-            document.getElementById('detMarca').textContent = 'Sin información';
+            document.getElementById('detMarca').textContent = marcaDisplay || 'Sin información';
             document.getElementById('detTipo').textContent = '';
-            document.getElementById('detModelo').textContent = eq.datosExtra?.Modelo || eq.nombre || 'Sin modelo';
+            document.getElementById('detModelo').textContent = modeloDisplay || raw || 'Sin modelo';
             document.getElementById('detEquipoNombre').textContent = '';
             document.getElementById('detDescBreve').innerHTML = '<div class="det-sin-info">⚠️ No hay ficha técnica disponible para este modelo en el catálogo.</div>';
             document.getElementById('detDetalles').textContent = '';
@@ -1055,6 +1167,8 @@
             const tieneImagen = !!eq.imagenUrl;
             const modelo = eq.datosExtra?.Modelo || '';
             const ficha = getFichaModelo(modelo);
+            const modeloDisplay = getModeloDisplay(modelo);
+            const marcaDisplay = getMarcaDisplay(modelo);
 
             // Construir detalles extra
             let extraHtml = '';
@@ -1068,9 +1182,10 @@
             // Descripción breve del modelo
             let descBreveHtml = '';
             if (ficha) {
+                const marcaTag = (marcaDisplay || ficha.marca);
                 descBreveHtml = `
                     <div class="card-desc-breve">
-                        <span class="marca-tag">${ficha.marca}</span>
+                        <span class="marca-tag">${marcaTag}</span>
                         <div>${ficha.descripcionBreve}</div>
                     </div>`;
             } else if (modelo) {
@@ -1088,10 +1203,10 @@
                 <div class="info">
                     <div class="serie">${eq.serie || 'Sin serie'}</div>
                     <div class="nombre">${eq.nombre || 'Sin nombre'}</div>
+                    ${modeloDisplay ? `<div class="detalle"><span class="icono">🔧</span>${modeloDisplay}</div>` : ''}
                     <div class="detalle"><span class="icono">📍</span>${eq.ubicacion || '—'}</div>
                     ${eq.fecha ? `<div class="detalle"><span class="icono">📅</span>${formatearFecha(eq.fecha)}</div>` : ''}
                     ${String(eq.verificado).includes('✅') ? `<div class="badge-verificado">✅ Verificado</div>` : ''}
-                    ${extraHtml}
                     ${descBreveHtml}
                     ${modelo ? `<button class="btn-detalles" data-idx="${eq.index}">🔬 Ver detalles técnicos</button>` : ''}
                 </div>
