@@ -2123,10 +2123,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        // Marcar como verificado automáticamente al actualizar datos
+        const verifiedCol = 'Verificado';
+        if (!globalHeaders.includes(verifiedCol)) {
+            globalHeaders.push(verifiedCol);
+            globalDataRaw.forEach(r => { if (!(verifiedCol in r)) r[verifiedCol] = ''; });
+        }
+        globalDataRaw[currentMatchIndex][verifiedCol] = '✅';
+
         // Guardar en IndexedDB automáticamente
         await saveExcelToDB();
 
-        alert(`✅ Actualizado (fila ${currentMatchIndex + 2})`);
+        alert(`✅ Actualizado y verificado (fila ${currentMatchIndex + 2})`);
         editPanel.classList.add('hidden');
         scanResult.classList.add('hidden');
 
